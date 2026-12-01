@@ -22,7 +22,8 @@
     "test:tools": "node --test \"tools/**/*.test.mts\"",
     "start:es-ES": "ng serve customer-web --configuration es-ES",
     "start:es-MX": "ng serve customer-web --configuration es-MX",
-    "i18n:check": "node tools/i18n/check-translations.mts"
+    "i18n:check": "node tools/i18n/check-translations.mts",
+    "e2e": "playwright test"
   },
   "private": true,
   "packageManager": "pnpm@12.9.1",
@@ -46,8 +47,10 @@
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
     "@angular/localize": "^22.3.0",
+    "@axe-core/playwright": "^4.14.1",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "@playwright/test": "^1.65.1",
     "@redocly/cli": "^2.85.0",
     "@typescript-eslint/types": "^8.74.0",
     "@typescript-eslint/utils": "^8.74.0",

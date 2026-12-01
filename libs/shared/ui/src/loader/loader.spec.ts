@@ -29,6 +29,17 @@ describe('Loader', () => {
     expect(svg.getAttribute('width')).toBe('40');
   });
 
+  it('can be decorative inside a region that already announces the wait', async () => {
+    const fixture = TestBed.createComponent(Loader);
+    fixture.componentRef.setInput('decorative', true);
+    await fixture.whenStable();
+    const svg = fixture.nativeElement as SVGSVGElement;
+
+    expect(svg.getAttribute('role')).toBeNull();
+    expect(svg.getAttribute('aria-label')).toBeNull();
+    expect(svg.getAttribute('aria-hidden')).toBe('true');
+  });
+
   it('accepts a custom label', async () => {
     const fixture = TestBed.createComponent(Loader);
     fixture.componentRef.setInput('label', 'Loading accounts');
