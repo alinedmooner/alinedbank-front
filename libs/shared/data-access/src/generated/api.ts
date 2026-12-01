@@ -3,7 +3,30 @@
  * Do not make direct changes to the file.
  */
 
-export type paths = Record<string, never>;
+export interface paths {
+    "/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the current session
+         * @description Returns the signed-in customer and session settings. Returns 401 when there is no
+         *     session; the front-end then offers sign-in, which is a full-page navigation to the BFF
+         *     (`/oauth2/authorization/keycloak`), outside this API.
+         */
+        get: operations["getSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
@@ -20,6 +43,40 @@ export interface components {
              * @example EUR
              */
             currency: string;
+        };
+        /**
+         * @description Market (ISO 3166 country) whose rules apply to the customer.
+         * @enum {string}
+         */
+        MarketCode: "ES" | "MX";
+        /** @description The signed-in customer and the session settings the front-end enforces. */
+        Session: {
+            customer: components["schemas"]["SessionCustomer"];
+            /**
+             * @description Inactivity after which the front-end signs the customer out. The BFF enforces the same
+             *     timeout on the server session.
+             * @example 300
+             */
+            idleTimeoutSeconds: number;
+        };
+        /** @description Who is signed in. */
+        SessionCustomer: {
+            /**
+             * @description Opaque customer identifier.
+             * @example cus_01JD4Y2M8T9N
+             */
+            id: string;
+            /**
+             * @description Name to greet the customer with.
+             * @example Ana
+             */
+            displayName: string;
+            market: components["schemas"]["MarketCode"];
+            /**
+             * @description Preferred BCP 47 locale.
+             * @example es-ES
+             */
+            locale: string;
         };
         /** @description Cursor pagination state returned with every list. */
         PageInfo: {
@@ -160,4 +217,29 @@ export interface components {
     pathItems: never;
 }
 export type $defs = Record<string, never>;
-export type operations = Record<string, never>;
+export interface operations {
+    getSession: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description W3C Trace Context header (`00-<trace-id>-<span-id>-01`) generated per request. */
+                traceparent: components["parameters"]["Traceparent"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The current session. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+}
