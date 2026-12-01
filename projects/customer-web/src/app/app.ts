@@ -1,16 +1,17 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { ToastRegion } from '@ab/shared/ui';
 
 /**
  * Root component of the customer banking application.
  *
- * It renders the accessible page skeleton: a skip link as the first focusable element and a
- * programmatically focusable `main` landmark that hosts the router outlet, so keyboard and
- * screen reader users can bypass repeated navigation (WCAG 2.4.1).
+ * Renders what every page shares: the skip link as the first focusable element (WCAG 2.4.1),
+ * the routed page, and the single toast region. Each page provides the `main#main` landmark the
+ * skip link targets, either through the application shell or on its own (sign-in).
  */
 @Component({
   selector: 'ab-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, ToastRegion],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

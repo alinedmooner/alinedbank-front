@@ -10,6 +10,7 @@
   display: grid;
   gap: var(--space-6);
   max-width: var(--dialog-w-sm);
+  outline: none;
   width: 100%;
 }
 

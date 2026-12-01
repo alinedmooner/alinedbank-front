@@ -1,0 +1,66 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.ab-shell__bar {
+  backdrop-filter: blur(var(--blur-glass));
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  border-bottom: var(--hairline);
+  height: var(--nav-h);
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+}
+
+.ab-shell__inner {
+  align-items: center;
+  display: flex;
+  gap: var(--space-6);
+  height: 100%;
+}
+
+.ab-shell__home {
+  color: inherit;
+  display: inline-flex;
+  text-decoration: none;
+}
+
+.ab-shell__nav {
+  display: flex;
+  flex: 1;
+  gap: var(--space-6);
+  overflow-x: auto;
+}
+
+.ab-shell__actions {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.ab-shell__main {
+  outline: none;
+  padding-block: var(--space-12);
+}
+
+/* Narrow screens: the navigation moves to a second, scrollable row of the banner. */
+@media (width < 45rem) {
+  .ab-shell__bar {
+    height: auto;
+  }
+
+  .ab-shell__inner {
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    justify-content: space-between;
+    min-height: var(--nav-h);
+  }
+
+  .ab-shell__nav {
+    border-top: var(--hairline);
+    flex-basis: 100%;
+    order: 3;
+  }
+}

@@ -1,0 +1,38 @@
+<header class="ab-shell__bar">
+  <div class="al-container ab-shell__inner">
+    <a class="ab-shell__home" routerLink="/">
+      <ab-logo [size]="24" />
+    </a>
+    <nav class="ab-shell__nav" aria-label="Main" i18n-aria-label="@@shell.nav.label">
+      @for (item of navItems; track item.path) {
+        <a ab-nav-link [routerLink]="item.path" [routerLinkActiveOptions]="{ exact: true }">
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+    <div class="ab-shell__actions">
+      <button
+        ab-icon-button
+        type="button"
+        data-test="theme-toggle"
+        [icon]="themeIcon()"
+        [label]="themeLabel()"
+        (click)="toggleTheme()"
+      ></button>
+      <button
+        ab-button
+        type="button"
+        variant="ghost"
+        size="sm"
+        icon="log-out"
+        data-test="sign-out"
+        (click)="signOut()"
+      >
+        <ng-container i18n="@@shell.signOut">Sign out</ng-container>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main" class="al-container ab-shell__main" tabindex="-1">
+  <router-outlet />
+</main>
