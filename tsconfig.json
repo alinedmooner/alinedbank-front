@@ -20,6 +20,7 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "preserve",
     "paths": {
+      "@ab/shared/testing/browser": ["./libs/shared/testing/src/mocks/browser.ts"],
       "@ab/shared/*": ["./libs/shared/*/src/public-api.ts"],
       "@ab/feature/*": ["./libs/feature/*/src/public-api.ts"]
     }
