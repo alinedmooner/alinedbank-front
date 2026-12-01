@@ -29,6 +29,11 @@ tags:
     description: The signed-in customer's session, as established by the BFF.
   - name: Accounts
     description: The customer's accounts, balances and transaction history.
+  - name: Onboarding
+    description: |
+      Know-your-customer onboarding of a newly registered customer. Registration itself happens
+      at the identity provider (Keycloak, `prompt=create` through the BFF); the customer then
+      signs in with status `PENDING_KYC` and completes these steps.
 paths:
   /session:
     get:
@@ -50,6 +55,120 @@ paths:
                 $ref: '#/components/schemas/Session'
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /onboarding:
+    get:
+      tags: [Onboarding]
+      operationId: getOnboarding
+      summary: Read the onboarding state of the signed-in customer
+      parameters:
+        - $ref: '#/components/parameters/Traceparent'
+      responses:
+        '200':
+          description: The onboarding state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Onboarding'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /onboarding/personal-details:
+    put:
+      tags: [Onboarding]
+      operationId: savePersonalDetails
+      summary: Save or replace the customer's personal details
+      description: |
+        Validates the tax identifier for the customer's market (DNI/NIE in Spain, CURP in
+        Mexico) and the minimum age (18). Allowed while the status is `PENDING_KYC`.
+      parameters:
+        - $ref: '#/components/parameters/Traceparent'
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonalDetails'
+      responses:
+        '200':
+          description: The updated onboarding state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Onboarding'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+  /onboarding/identity-verification:
+    post:
+      tags: [Onboarding]
+      operationId: startIdentityVerification
+      summary: Start identity verification with the KYC provider
+      description: |
+        Creates a verification session (identity document and selfie with liveness) with the KYC
+        provider and returns where the customer completes it. The outcome arrives at the
+        back-end from the provider and shows in `GET /onboarding`.
+      parameters:
+        - $ref: '#/components/parameters/Traceparent'
+        - $ref: '#/components/parameters/XsrfToken'
+      responses:
+        '201':
+          description: The verification session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdentityVerificationSession'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /onboarding/consents:
+    put:
+      tags: [Onboarding]
+      operationId: saveConsents
+      summary: Record the customer's acceptance of the legal documents
+      parameters:
+        - $ref: '#/components/parameters/Traceparent'
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentsInput'
+      responses:
+        '200':
+          description: The updated onboarding state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Onboarding'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+  /onboarding/submit:
+    post:
+      tags: [Onboarding]
+      operationId: submitOnboarding
+      summary: Submit the application for review
+      description: Moves the customer from `PENDING_KYC` to `UNDER_REVIEW`; 409 while steps are missing.
+      parameters:
+        - $ref: '#/components/parameters/Traceparent'
+        - $ref: '#/components/parameters/XsrfToken'
+      responses:
+        '200':
+          description: The updated onboarding state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Onboarding'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /accounts:
     get:
       tags: [Accounts]
@@ -222,6 +341,135 @@ components:
           pattern: '^[A-Z]{3}$'
           description: ISO 4217 alphabetic code.
           examples: [EUR]
+    CustomerStatus:
+      type: string
+      enum: [PENDING_KYC, UNDER_REVIEW, ACTIVE, RESTRICTED, CLOSED]
+      description: |
+        `PENDING_KYC`: registered, onboarding not submitted. `UNDER_REVIEW`: submitted, KYC
+        decision pending. `ACTIVE`: full access. `RESTRICTED`: can sign in and see data, cannot
+        move money. `CLOSED`: relationship ended.
+    Address:
+      type: object
+      required: [line1, city, postalCode, country]
+      properties:
+        line1:
+          type: string
+          maxLength: 100
+        line2:
+          type: [string, 'null']
+          maxLength: 100
+        city:
+          type: string
+          maxLength: 60
+        postalCode:
+          type: string
+          maxLength: 10
+        region:
+          type: [string, 'null']
+          description: Province or state.
+          maxLength: 60
+        country:
+          type: string
+          pattern: '^[A-Z]{2}$'
+          description: ISO 3166-1 alpha-2.
+    PersonalDetails:
+      type: object
+      required: [firstName, lastName, dateOfBirth, nationality, taxId, address]
+      properties:
+        firstName:
+          type: string
+          maxLength: 60
+        lastName:
+          type: string
+          maxLength: 80
+        dateOfBirth:
+          type: string
+          format: date
+        nationality:
+          type: string
+          pattern: '^[A-Z]{2}$'
+        taxId:
+          type: string
+          description: DNI or NIE in Spain, CURP in Mexico; upper case without spaces.
+          examples: [12345678Z]
+        address:
+          $ref: '#/components/schemas/Address'
+    IdentityVerificationStatus:
+      type: string
+      enum: [NOT_STARTED, IN_PROGRESS, APPROVED, REJECTED, MANUAL_REVIEW]
+    IdentityVerificationSession:
+      type: object
+      required: [id, status]
+      properties:
+        id:
+          type: string
+        status:
+          $ref: '#/components/schemas/IdentityVerificationStatus'
+        providerUrl:
+          type: [string, 'null']
+          format: uri
+          description: Hosted capture page of the KYC provider, when it uses one.
+    LegalDocument:
+      type: object
+      required: [type, version, url]
+      properties:
+        type:
+          type: string
+          enum: [TERMS, PRIVACY]
+        version:
+          type: string
+          examples: ['2026-11']
+        url:
+          type: string
+          format: uri-reference
+    ConsentsInput:
+      type: object
+      description: Versions of the legal documents the customer accepts, and marketing choice.
+      required: [termsVersion, privacyVersion, marketing]
+      properties:
+        termsVersion:
+          type: string
+        privacyVersion:
+          type: string
+        marketing:
+          type: boolean
+    Consents:
+      type: object
+      required: [termsVersion, privacyVersion, marketing, acceptedAt]
+      properties:
+        termsVersion:
+          type: string
+        privacyVersion:
+          type: string
+        marketing:
+          type: boolean
+        acceptedAt:
+          type: string
+          format: date-time
+    Onboarding:
+      type: object
+      required: [status, identityVerification, requiredDocuments, canSubmit]
+      properties:
+        status:
+          $ref: '#/components/schemas/CustomerStatus'
+        personalDetails:
+          oneOf:
+            - $ref: '#/components/schemas/PersonalDetails'
+            - type: 'null'
+        identityVerification:
+          $ref: '#/components/schemas/IdentityVerificationStatus'
+        consents:
+          oneOf:
+            - $ref: '#/components/schemas/Consents'
+            - type: 'null'
+        requiredDocuments:
+          type: array
+          description: Current versions of the documents the customer must accept.
+          items:
+            $ref: '#/components/schemas/LegalDocument'
+        canSubmit:
+          type: boolean
+          description: Whether every step is complete and the application can be submitted.
     MarketCode:
       type: string
       enum: [ES, MX]
@@ -244,7 +492,7 @@ components:
     SessionCustomer:
       type: object
       description: Who is signed in.
-      required: [id, displayName, market, locale]
+      required: [id, displayName, market, status, locale]
       properties:
         id:
           type: string
@@ -256,6 +504,8 @@ components:
           examples: [Ana]
         market:
           $ref: '#/components/schemas/MarketCode'
+        status:
+          $ref: '#/components/schemas/CustomerStatus'
         locale:
           type: string
           description: Preferred BCP 47 locale.

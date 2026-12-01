@@ -26,6 +26,103 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the onboarding state of the signed-in customer */
+        get: operations["getOnboarding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/personal-details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save or replace the customer's personal details
+         * @description Validates the tax identifier for the customer's market (DNI/NIE in Spain, CURP in
+         *     Mexico) and the minimum age (18). Allowed while the status is `PENDING_KYC`.
+         */
+        put: operations["savePersonalDetails"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/identity-verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start identity verification with the KYC provider
+         * @description Creates a verification session (identity document and selfie with liveness) with the KYC
+         *     provider and returns where the customer completes it. The outcome arrives at the
+         *     back-end from the provider and shows in `GET /onboarding`.
+         */
+        post: operations["startIdentityVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record the customer's acceptance of the legal documents */
+        put: operations["saveConsents"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit the application for review
+         * @description Moves the customer from `PENDING_KYC` to `UNDER_REVIEW`; 409 while steps are missing.
+         */
+        post: operations["submitOnboarding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/accounts": {
         parameters: {
             query?: never;
@@ -111,6 +208,78 @@ export interface components {
             currency: string;
         };
         /**
+         * @description `PENDING_KYC`: registered, onboarding not submitted. `UNDER_REVIEW`: submitted, KYC
+         *     decision pending. `ACTIVE`: full access. `RESTRICTED`: can sign in and see data, cannot
+         *     move money. `CLOSED`: relationship ended.
+         * @enum {string}
+         */
+        CustomerStatus: "PENDING_KYC" | "UNDER_REVIEW" | "ACTIVE" | "RESTRICTED" | "CLOSED";
+        Address: {
+            line1: string;
+            line2?: string | null;
+            city: string;
+            postalCode: string;
+            /** @description Province or state. */
+            region?: string | null;
+            /** @description ISO 3166-1 alpha-2. */
+            country: string;
+        };
+        PersonalDetails: {
+            firstName: string;
+            lastName: string;
+            /** Format: date */
+            dateOfBirth: string;
+            nationality: string;
+            /**
+             * @description DNI or NIE in Spain, CURP in Mexico; upper case without spaces.
+             * @example 12345678Z
+             */
+            taxId: string;
+            address: components["schemas"]["Address"];
+        };
+        /** @enum {string} */
+        IdentityVerificationStatus: "NOT_STARTED" | "IN_PROGRESS" | "APPROVED" | "REJECTED" | "MANUAL_REVIEW";
+        IdentityVerificationSession: {
+            id: string;
+            status: components["schemas"]["IdentityVerificationStatus"];
+            /**
+             * Format: uri
+             * @description Hosted capture page of the KYC provider, when it uses one.
+             */
+            providerUrl?: string | null;
+        };
+        LegalDocument: {
+            /** @enum {string} */
+            type: "TERMS" | "PRIVACY";
+            /** @example 2026-11 */
+            version: string;
+            /** Format: uri-reference */
+            url: string;
+        };
+        /** @description Versions of the legal documents the customer accepts, and marketing choice. */
+        ConsentsInput: {
+            termsVersion: string;
+            privacyVersion: string;
+            marketing: boolean;
+        };
+        Consents: {
+            termsVersion: string;
+            privacyVersion: string;
+            marketing: boolean;
+            /** Format: date-time */
+            acceptedAt: string;
+        };
+        Onboarding: {
+            status: components["schemas"]["CustomerStatus"];
+            personalDetails?: components["schemas"]["PersonalDetails"] | null;
+            identityVerification: components["schemas"]["IdentityVerificationStatus"];
+            consents?: components["schemas"]["Consents"] | null;
+            /** @description Current versions of the documents the customer must accept. */
+            requiredDocuments: components["schemas"]["LegalDocument"][];
+            /** @description Whether every step is complete and the application can be submitted. */
+            canSubmit: boolean;
+        };
+        /**
          * @description Market (ISO 3166 country) whose rules apply to the customer.
          * @enum {string}
          */
@@ -138,6 +307,7 @@ export interface components {
              */
             displayName: string;
             market: components["schemas"]["MarketCode"];
+            status: components["schemas"]["CustomerStatus"];
             /**
              * @description Preferred BCP 47 locale.
              * @example es-ES
@@ -414,6 +584,147 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+        };
+    };
+    getOnboarding: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description W3C Trace Context header (`00-<trace-id>-<span-id>-01`) generated per request. */
+                traceparent: components["parameters"]["Traceparent"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The onboarding state. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Onboarding"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    savePersonalDetails: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description W3C Trace Context header (`00-<trace-id>-<span-id>-01`) generated per request. */
+                traceparent: components["parameters"]["Traceparent"];
+                /** @description Echo of the `XSRF-TOKEN` cookie, required on POST, PUT, PATCH and DELETE. */
+                "X-XSRF-TOKEN": components["parameters"]["XsrfToken"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonalDetails"];
+            };
+        };
+        responses: {
+            /** @description The updated onboarding state. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Onboarding"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+        };
+    };
+    startIdentityVerification: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description W3C Trace Context header (`00-<trace-id>-<span-id>-01`) generated per request. */
+                traceparent: components["parameters"]["Traceparent"];
+                /** @description Echo of the `XSRF-TOKEN` cookie, required on POST, PUT, PATCH and DELETE. */
+                "X-XSRF-TOKEN": components["parameters"]["XsrfToken"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The verification session. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityVerificationSession"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    saveConsents: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description W3C Trace Context header (`00-<trace-id>-<span-id>-01`) generated per request. */
+                traceparent: components["parameters"]["Traceparent"];
+                /** @description Echo of the `XSRF-TOKEN` cookie, required on POST, PUT, PATCH and DELETE. */
+                "X-XSRF-TOKEN": components["parameters"]["XsrfToken"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentsInput"];
+            };
+        };
+        responses: {
+            /** @description The updated onboarding state. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Onboarding"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["UnprocessableContent"];
+        };
+    };
+    submitOnboarding: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description W3C Trace Context header (`00-<trace-id>-<span-id>-01`) generated per request. */
+                traceparent: components["parameters"]["Traceparent"];
+                /** @description Echo of the `XSRF-TOKEN` cookie, required on POST, PUT, PATCH and DELETE. */
+                "X-XSRF-TOKEN": components["parameters"]["XsrfToken"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The updated onboarding state. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Onboarding"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            409: components["responses"]["Conflict"];
         };
     };
     listAccounts: {
