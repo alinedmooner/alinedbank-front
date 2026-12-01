@@ -1,0 +1,82 @@
+<h1 i18n="@@transfer.title">Send money</h1>
+
+@switch (store.step()) {
+  @case ('form') {
+    <ab-transfer-form
+      [accounts]="accounts.options()"
+      [beneficiaries]="beneficiaries.beneficiaries()"
+      [serverError]="store.error()"
+      [busy]="store.busy()"
+      (review)="onReview($event)"
+    />
+  }
+  @case ('review') {
+    @if (store.draft(); as draft) {
+      <section class="ab-review" aria-labelledby="review-title">
+        <h2 id="review-title" i18n="@@transfer.review.title">Check the transfer</h2>
+        <dl class="ab-review__list">
+          <div>
+            <dt i18n="@@transfer.from">From</dt>
+            <dd>{{ debtor()?.name }}</dd>
+          </div>
+          <div>
+            <dt i18n="@@transfer.to">To</dt>
+            <dd>
+              {{ draft.creditorName }}
+              <span class="al-mono ab-review__muted">{{ creditorIdentifier() }}</span>
+            </dd>
+          </div>
+          <div>
+            <dt i18n="@@transfer.amount">Amount</dt>
+            <dd class="al-mono ab-review__amount">{{ draft.amount | money }}</dd>
+          </div>
+          @if (draft.remittance) {
+            <div>
+              <dt i18n="@@transfer.concept">Concept</dt>
+              <dd>{{ draft.remittance }}</dd>
+            </div>
+          }
+          <div>
+            <dt i18n="@@transfer.rail">Transfer type</dt>
+            <dd>{{ railName() }}</dd>
+          </div>
+        </dl>
+        @if (store.verification(); as verification) {
+          <ab-payee-verification-notice
+            [verification]="verification"
+            [typedName]="draft.creditorName"
+            (useMatchedName)="store.useMatchedName()"
+            (acknowledgedChange)="store.acknowledge($event)"
+          />
+        }
+        @if (store.error(); as error) {
+          <p class="ab-review__error" role="alert">{{ error.title ?? error.message }}</p>
+        }
+        <div class="ab-review__actions">
+          <button ab-button type="button" variant="secondary" (click)="store.edit()">
+            <ng-container i18n="@@transfer.edit">Edit</ng-container>
+          </button>
+          <button
+            ab-button
+            type="button"
+            [disabled]="!store.canConfirm()"
+            [loading]="store.busy()"
+            (click)="store.confirm()"
+          >
+            <ng-container i18n="@@transfer.confirm">Confirm and send</ng-container>
+          </button>
+        </div>
+      </section>
+    }
+  }
+  @case ('authorise') {
+    @if (store.payment()?.authorisation; as authorisation) {
+      <ab-sca-challenge
+        [authorisation]="authorisation"
+        [serverError]="store.error()"
+        [busy]="store.busy()"
+        (confirm)="onAuthorise($event)"
+      />
+    }
+  }
+}

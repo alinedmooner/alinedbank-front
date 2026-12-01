@@ -144,12 +144,24 @@ function compareNames(holder: string, name: string): Schemas['PayeeVerification'
 }
 
 /**
- * Advances a submitted payment when its settlement time has come. Scenario
- * `payment-rejected` makes the payee's bank reject it.
+ * Cancels a payment whose confirmation expired (releasing its hold) and advances a submitted
+ * payment when its settlement time has come. Scenario `payment-rejected` makes the payee's bank
+ * reject it.
  *
  * @param stored - Payment to advance.
  */
 function settle(stored: StoredPayment): void {
+  const expiresAt = stored.payment.authorisation?.expiresAt;
+  if (
+    stored.payment.status === 'PENDING_AUTHORISATION' &&
+    expiresAt &&
+    Date.now() > Date.parse(expiresAt)
+  ) {
+    stored.payment.status = 'CANCELLED';
+    stored.payment.authorisation = null;
+    stored.payment.rejectionReason = 'The confirmation expired. The payment was cancelled.';
+    return;
+  }
   if (
     stored.payment.status === 'SUBMITTED' &&
     stored.submittedAt !== null &&
@@ -404,6 +416,79 @@ export const paymentsHandlers = [
     return HttpResponse.json(stored.payment);
   }),
 ];
+
+/** How the mock's payments change one account. */
+export interface AccountEffect {
+  /** Cents subtracted from the ledger balance (settled out minus settled in). */
+  readonly ledgerDelta: number;
+  /** Cents subtracted from the available balance (ledger delta plus holds). */
+  readonly availableDelta: number;
+  /** Movements to show for the account, newest first. */
+  readonly transactions: Schemas['Transaction'][];
+}
+
+/** Payment statuses that keep funds on hold. */
+const HELD: ReadonlySet<Schemas['PaymentStatus']> = new Set(['PENDING_AUTHORISATION', 'SUBMITTED']);
+
+/**
+ * Effect of the mock's payments on an account: holds while in progress, debits once settled,
+ * and credits on the receiving account of internal transfers.
+ *
+ * @param account - Account to compute the effect for.
+ * @returns Balance changes and the movements to show.
+ */
+export function paymentEffect(account: Schemas['Account']): AccountEffect {
+  const state = read();
+  let ledgerDelta = 0;
+  let held = 0;
+  const transactions: Schemas['Transaction'][] = [];
+  for (const stored of Object.values(state.payments).toReversed()) {
+    settle(stored);
+    const { payment } = stored;
+    const amount = payment.amount.amountMinor;
+    if (payment.debtorAccountId === account.id) {
+      if (payment.status === 'SETTLED') {
+        ledgerDelta += amount;
+      } else if (HELD.has(payment.status)) {
+        held += amount;
+      }
+      if (payment.status === 'SETTLED' || payment.status === 'SUBMITTED') {
+        transactions.push({
+          id: `txn_${payment.id}`,
+          status: payment.status === 'SETTLED' ? 'BOOKED' : 'PENDING',
+          direction: 'DEBIT',
+          amount: payment.amount,
+          description: 'Transfer',
+          counterparty: { name: payment.creditor.name },
+          createdAt: payment.createdAt,
+          bookedAt: payment.settledAt ?? null,
+          reference: payment.remittanceInformation ?? null,
+          category: 'transfers',
+        });
+      }
+    }
+    if (
+      payment.status === 'SETTLED' &&
+      payment.creditor.identifier.value === account.identifier.value
+    ) {
+      ledgerDelta -= amount;
+      transactions.push({
+        id: `txn_${payment.id}_in`,
+        status: 'BOOKED',
+        direction: 'CREDIT',
+        amount: payment.amount,
+        description: 'Transfer',
+        counterparty: { name: 'Ana López' },
+        createdAt: payment.createdAt,
+        bookedAt: payment.settledAt ?? null,
+        reference: payment.remittanceInformation ?? null,
+        category: 'transfers',
+      });
+    }
+  }
+  write(state);
+  return { ledgerDelta, availableDelta: ledgerDelta + held, transactions };
+}
 
 /** Clears the payments mock state (sign-out, tests). */
 export function resetMockPayments(): void {

@@ -1,0 +1,27 @@
+:host {
+  display: block;
+}
+
+.ab-sca {
+  display: grid;
+  gap: var(--space-5);
+  max-width: var(--dialog-w-sm);
+}
+
+.ab-sca__title {
+  font: var(--type-h3);
+}
+
+.ab-sca__linking {
+  font: var(--type-lead);
+}
+
+.ab-sca__lead {
+  color: var(--text-secondary);
+}
+
+.ab-sca__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

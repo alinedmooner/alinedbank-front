@@ -1,0 +1,50 @@
+:host {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.ab-review {
+  display: grid;
+  gap: var(--space-6);
+  max-width: var(--container-narrow);
+}
+
+.ab-review__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.ab-review__list div {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(8rem, 1fr) 2fr;
+}
+
+.ab-review__list dt {
+  color: var(--text-secondary);
+}
+
+.ab-review__list dd {
+  display: grid;
+  margin: 0;
+}
+
+.ab-review__muted {
+  color: var(--text-secondary);
+  font: var(--type-body-sm);
+}
+
+.ab-review__amount {
+  font: var(--type-h4);
+  font-variant-numeric: tabular-nums;
+}
+
+.ab-review__error {
+  color: var(--danger-fg);
+}
+
+.ab-review__actions {
+  display: flex;
+  gap: var(--space-3);
+}

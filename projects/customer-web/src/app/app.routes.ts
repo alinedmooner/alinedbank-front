@@ -1,7 +1,9 @@
 import type { Routes } from '@angular/router';
 import { activeCustomerGuard, authGuard, onboardingCustomerGuard } from '@ab/shared/auth';
 import { provideIcons } from '@ab/shared/ui';
+import { PaymentAccounts } from '@ab/feature/payments';
 import { LogOut, Moon, Sun } from 'lucide';
+import { AccountsPaymentAccounts } from './integration/accounts-payment-accounts';
 
 /**
  * Top-level routes of the customer banking application.
@@ -39,6 +41,11 @@ export const routes: Routes = [
       {
         path: 'accounts',
         loadChildren: () => import('@ab/feature/accounts').then((m) => m.ACCOUNTS_ROUTES),
+      },
+      {
+        path: 'payments',
+        providers: [{ provide: PaymentAccounts, useClass: AccountsPaymentAccounts }],
+        loadChildren: () => import('@ab/feature/payments').then((m) => m.PAYMENTS_ROUTES),
       },
     ],
   },

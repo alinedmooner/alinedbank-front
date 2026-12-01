@@ -1,0 +1,57 @@
+@if (payment(); as current) {
+  <header class="ab-status__head">
+    <ab-badge [tone]="statusTone()" [dot]="true">{{ statusLabel() }}</ab-badge>
+    @switch (true) {
+      @case (current.status === 'settled') {
+        <h1 i18n="@@payment.title.sent">Money sent</h1>
+      }
+      @case (failed()) {
+        <h1 i18n="@@payment.title.failed">Transfer not sent</h1>
+      }
+      @default {
+        <h1 i18n="@@payment.title.sending">Sending your transfer</h1>
+      }
+    }
+  </header>
+  @if (failed() && current.rejectionReason) {
+    <p class="ab-status__error" role="alert">{{ current.rejectionReason }}</p>
+  }
+  @if (!failed() && current.status !== 'settled') {
+    <div class="ab-status__progress" role="status">
+      <svg ab-loader [size]="20"></svg>
+      <span i18n="@@payment.sending">It usually takes a few seconds.</span>
+    </div>
+  }
+  <dl class="ab-status__list">
+    <div>
+      <dt i18n="@@transfer.to">To</dt>
+      <dd>{{ current.creditorName }}</dd>
+    </div>
+    <div>
+      <dt i18n="@@payment.account">Account</dt>
+      <dd class="al-mono">{{ current.creditorIdentifier }}</dd>
+    </div>
+    <div>
+      <dt i18n="@@transfer.amount">Amount</dt>
+      <dd class="al-mono">{{ current.amount | money }}</dd>
+    </div>
+    <div>
+      <dt i18n="@@transfer.concept">Concept</dt>
+      <dd>{{ current.remittance ?? '—' }}</dd>
+    </div>
+    <div>
+      <dt i18n="@@payment.reference">Reference</dt>
+      <dd class="al-mono al-token">{{ current.endToEndId ?? '—' }}</dd>
+    </div>
+  </dl>
+  <div class="ab-status__actions">
+    <a ab-button routerLink="/payments">
+      <ng-container i18n="@@payment.another">Make another transfer</ng-container>
+    </a>
+    <a ab-button variant="secondary" routerLink="/accounts">
+      <ng-container i18n="@@accounts.back">Back to accounts</ng-container>
+    </a>
+  </div>
+} @else {
+  <svg ab-loader [size]="32"></svg>
+}
