@@ -5,9 +5,11 @@ test('a transfer to a saved payee goes through verification of payee and SCA', a
   test.setTimeout(45_000);
   await signInAsAna(page);
   await page.getByRole('link', { name: 'Payments', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Send money' })).toBeVisible();
+  const form = page.locator('ab-transfer-form');
 
   // The design system hides the native radio and draws its own; people click the label.
-  await page.getByText('Lucía Martín', { exact: true }).click();
+  await form.getByText('Lucía Martín', { exact: true }).click();
   await page.getByLabel('Amount').fill('25.00');
   await page.getByLabel('Concept').fill('Dinner');
   await page.getByRole('button', { name: 'Continue' }).click();
@@ -33,7 +35,8 @@ test('a transfer to a saved payee goes through verification of payee and SCA', a
 test('a name that does not match must be acknowledged before sending', async ({ page }) => {
   await signInAsAna(page);
   await page.getByRole('link', { name: 'Payments', exact: true }).click();
-  await page.getByText('New payee', { exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Send money' })).toBeVisible();
+  await page.locator('ab-transfer-form').getByText('New payee', { exact: true }).click();
   await page.getByLabel('Payee name').fill('Pedro Sánchez');
   await page.getByLabel('IBAN').fill('ES12 0081 0200 2500 0123 4567');
   await page.getByLabel('Amount').fill('10');
