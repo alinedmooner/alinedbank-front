@@ -7,3 +7,4 @@ export * from './data-access/account';
 export * from './data-access/accounts-api';
 export * from './data-access/accounts-store';
 export * from './ui/account-card';
+export * from './ui/transaction-row';

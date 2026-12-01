@@ -1,0 +1,99 @@
+<header class="ab-dashboard__head">
+  <h1 i18n="@@home.greeting">Hello, {{ session.session()?.displayName }}.</h1>
+  @for (total of accounts.totals(); track total.currency) {
+    <p class="ab-dashboard__total">
+      <span class="ab-dashboard__label" i18n="@@accounts.totalAvailable">Total available</span>
+      <strong class="al-mono" data-test="total">{{ total.available | money }}</strong>
+    </p>
+  }
+</header>
+
+@switch (accounts.status()) {
+  @case ('error') {
+    <div class="al-panel ab-dashboard__state" role="alert">
+      <p>{{ accounts.error()?.title ?? fallbackError }}</p>
+      <button ab-button type="button" variant="secondary" data-test="retry" (click)="retry()">
+        <ng-container i18n="@@common.retry">Try again</ng-container>
+      </button>
+    </div>
+  }
+  @case ('loaded') {
+    @if (mainAccount(); as main) {
+      <section
+        ab-section
+        index="01"
+        label="Accounts"
+        heading="Your accounts"
+        i18n-label="@@nav.accounts"
+        i18n-heading="@@dashboard.accounts.title"
+        size="sm"
+        [hairline]="true"
+      >
+        <ul class="ab-dashboard__accounts">
+          @for (account of shownAccounts(); track account.id) {
+            <li><ab-account-card [account]="account" /></li>
+          }
+        </ul>
+        <ab-section-action>
+          <a
+            ab-button
+            variant="link"
+            icon="arrow-right"
+            iconPosition="right"
+            routerLink="/accounts"
+          >
+            <ng-container i18n="@@dashboard.allAccounts">All accounts</ng-container>
+          </a>
+        </ab-section-action>
+      </section>
+
+      <section
+        ab-section
+        index="02"
+        label="Activity"
+        heading="Recent activity"
+        i18n-label="@@dashboard.activity.label"
+        i18n-heading="@@dashboard.activity.title"
+        size="sm"
+        [description]="main.name"
+        [hairline]="true"
+      >
+        @if (recent.isLoading()) {
+          <svg ab-loader [size]="32"></svg>
+        } @else if (recent.value(); as page) {
+          @if (page.items.length === 0) {
+            <p class="ab-dashboard__muted" i18n="@@transactions.none">No transactions yet.</p>
+          } @else {
+            <ul class="ab-dashboard__rows">
+              @for (item of page.items; track item.id) {
+                <li><ab-transaction-row [transaction]="item" /></li>
+              }
+            </ul>
+          }
+        } @else if (recent.error()) {
+          <p class="ab-dashboard__muted" role="alert" i18n="@@transactions.error">
+            We could not load your transactions.
+          </p>
+        }
+        <ab-section-action>
+          <a
+            ab-button
+            variant="link"
+            icon="arrow-right"
+            iconPosition="right"
+            [routerLink]="['/accounts', main.id]"
+          >
+            <ng-container i18n="@@dashboard.seeAll">See all transactions</ng-container>
+          </a>
+        </ab-section-action>
+      </section>
+    } @else {
+      <p class="ab-dashboard__state" data-test="empty" i18n="@@accounts.empty">
+        You have no accounts yet.
+      </p>
+    }
+  }
+  @default {
+    <div class="ab-dashboard__state"><svg ab-loader [size]="40"></svg></div>
+  }
+}

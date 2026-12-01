@@ -66,6 +66,11 @@
     "transactions.filter.out": "Gastos",
     "transactions.filter.from": "Desde",
     "transactions.filter.to": "Hasta",
-    "transactions.status.reversed": "Anulado"
+    "transactions.status.reversed": "Anulado",
+    "dashboard.accounts.title": "Tus cuentas",
+    "dashboard.allAccounts": "Todas las cuentas",
+    "dashboard.activity.label": "Actividad",
+    "dashboard.activity.title": "Actividad reciente",
+    "dashboard.seeAll": "Ver todos los movimientos"
   }
 }
