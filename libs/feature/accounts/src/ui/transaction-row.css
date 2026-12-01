@@ -1,0 +1,33 @@
+:host {
+  align-items: center;
+  display: flex;
+  gap: var(--space-3);
+  min-height: var(--space-12);
+  padding-block: var(--space-3);
+}
+
+.ab-transaction__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.ab-transaction__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ab-transaction__subtitle {
+  color: var(--text-secondary);
+  font: var(--type-body-sm);
+}
+
+.ab-transaction__amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ab-transaction__amount--credit {
+  color: var(--success-fg);
+}

@@ -40,7 +40,8 @@ describe('TransactionFilters', () => {
     TestBed.tick();
     expect(changes.some((change) => change.q === 'merc')).toBe(false);
 
-    vi.advanceTimersByTime(300);
+    // Signal Forms commits a debounced value in a microtask after the timer fires.
+    await vi.advanceTimersByTimeAsync(300);
     TestBed.tick();
     expect(changes.at(-1)?.q).toBe('merc');
   });

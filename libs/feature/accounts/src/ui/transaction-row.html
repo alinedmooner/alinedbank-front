@@ -1,0 +1,27 @@
+<div class="ab-transaction__text">
+  <span class="ab-transaction__title" data-test="title">{{ title() }}</span>
+  @if (subtitle(); as text) {
+    <span class="ab-transaction__subtitle" data-test="subtitle">{{ text }}</span>
+  }
+</div>
+@switch (transaction().status) {
+  @case ('pending') {
+    <ab-badge i18n="@@transactions.status.pending" tone="warning" size="sm">Pending</ab-badge>
+  }
+  @case ('reversed') {
+    <ab-badge i18n="@@transactions.status.reversed" tone="neutral" size="sm">Reversed</ab-badge>
+  }
+}
+@if (transaction().status === 'reversed') {
+  <s class="ab-transaction__amount al-mono" data-test="amount">
+    {{ transaction().signedAmount | money: { sign: 'exceptZero' } }}
+  </s>
+} @else {
+  <span
+    class="ab-transaction__amount al-mono"
+    data-test="amount"
+    [class.ab-transaction__amount--credit]="transaction().direction === 'credit'"
+  >
+    {{ transaction().signedAmount | money: { sign: 'exceptZero' } }}
+  </span>
+}
