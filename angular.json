@@ -24,7 +24,10 @@
                 "input": "projects/customer-web/public"
               }
             ],
-            "styles": ["projects/customer-web/src/styles.css"],
+            "styles": [
+              "libs/shared/ui/styles/alined-labs/alined-labs.css",
+              "projects/customer-web/src/styles.css"
+            ],
             "polyfills": ["@angular/localize/init"]
           },
           "configurations": {
