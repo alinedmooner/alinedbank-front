@@ -13,4 +13,5 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: $localize`:@@nav.home:Home`, path: '/' },
   { label: $localize`:@@nav.accounts:Accounts`, path: '/accounts' },
+  { label: $localize`:@@nav.payments:Payments`, path: '/payments' },
 ];

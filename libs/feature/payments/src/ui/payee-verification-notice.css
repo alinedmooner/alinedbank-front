@@ -1,0 +1,25 @@
+:host {
+  display: block;
+}
+
+.ab-vop {
+  display: grid;
+  gap: var(--space-3);
+  place-items: flex-start start;
+}
+
+.ab-vop p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ab-vop--danger {
+  border: var(--border-w) solid var(--danger-fg);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+}
+
+.ab-vop--danger strong {
+  color: var(--danger-fg);
+}

@@ -2,11 +2,17 @@ import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ApiError } from '@ab/shared/data-access';
 import type { AuthorisationInput } from '../data-access/payment';
+import { PASSKEYS_AVAILABLE } from '../data-access/passkey-client';
 import { payment } from '../testing/fixtures';
 import { ScaChallenge } from './sca-challenge';
 
 async function render(error: ApiError | null = null) {
-  TestBed.configureTestingModule({ providers: [{ provide: LOCALE_ID, useValue: 'en-GB' }] });
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: LOCALE_ID, useValue: 'en-GB' },
+      { provide: PASSKEYS_AVAILABLE, useValue: true },
+    ],
+  });
   const fixture = TestBed.createComponent(ScaChallenge);
   const challenge = payment().authorisation;
   fixture.componentRef.setInput('authorisation', challenge);

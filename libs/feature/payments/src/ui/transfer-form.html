@@ -1,0 +1,109 @@
+<form class="ab-transfer" novalidate (submit)="onSubmit($event)">
+  <ab-field label="From" i18n-label="@@transfer.from" [state]="transfer.accountId">
+    <select abControl [formField]="transfer.accountId">
+      @for (option of accounts(); track option.id) {
+        <option [value]="option.id">{{ option.name }}</option>
+      }
+    </select>
+  </ab-field>
+  @if (account(); as selected) {
+    <p class="ab-transfer__available" data-test="available">
+      <span i18n="@@transfer.available">Available</span>
+      <strong class="al-mono">{{ selected.available | money }}</strong>
+    </p>
+  }
+
+  <fieldset class="ab-transfer__group">
+    <legend i18n="@@transfer.to">To</legend>
+    @if (beneficiaries().length > 0) {
+      <div
+        class="al-cluster"
+        role="radiogroup"
+        aria-label="Payee"
+        i18n-aria-label="@@transfer.payee"
+      >
+        <label ab-radio>
+          <input type="radio" value="saved" [formField]="transfer.payeeMode" />
+          <ng-container i18n="@@transfer.saved">Saved payee</ng-container>
+        </label>
+        <label ab-radio>
+          <input type="radio" value="new" [formField]="transfer.payeeMode" />
+          <ng-container i18n="@@transfer.new">New payee</ng-container>
+        </label>
+      </div>
+    }
+    @if (model().payeeMode === 'saved') {
+      <div class="ab-transfer__payees">
+        @for (beneficiary of beneficiaries(); track beneficiary.id) {
+          <label ab-radio [description]="beneficiary.identifier.display">
+            <input type="radio" [value]="beneficiary.id" [formField]="transfer.beneficiaryId" />
+            {{ beneficiary.name }}
+          </label>
+        }
+      </div>
+    } @else {
+      <ab-field
+        label="Payee name"
+        i18n-label="@@transfer.payeeName"
+        [state]="transfer.payeeName"
+        [error]="serverMessage('creditor.name')"
+      >
+        <input abControl autocomplete="off" [formField]="transfer.payeeName" />
+      </ab-field>
+      <ab-field
+        [label]="market.accountIdentifier.label"
+        [hint]="market.accountIdentifier.example"
+        [state]="transfer.identifier"
+        [error]="serverMessage('creditor.identifier')"
+      >
+        <input abControl class="al-mono" autocomplete="off" [formField]="transfer.identifier" />
+      </ab-field>
+      <label ab-checkbox>
+        <input type="checkbox" data-test="save-payee" [formField]="transfer.save" />
+        <ng-container i18n="@@transfer.save">Save this payee</ng-container>
+      </label>
+    }
+  </fieldset>
+
+  <ab-field
+    label="Amount"
+    i18n-label="@@transfer.amount"
+    [suffix]="account()?.currency"
+    [state]="transfer.amount"
+    [error]="serverMessage('amount')"
+  >
+    <input
+      abControl
+      class="al-mono"
+      inputmode="decimal"
+      autocomplete="off"
+      [formField]="transfer.amount"
+    />
+  </ab-field>
+  <ab-field
+    label="Concept"
+    i18n-label="@@transfer.concept"
+    [optional]="true"
+    [state]="transfer.remittance"
+  >
+    <input abControl [formField]="transfer.remittance" />
+  </ab-field>
+
+  @if (market.paymentRails.length > 1) {
+    <fieldset class="ab-transfer__group">
+      <legend i18n="@@transfer.rail">Transfer type</legend>
+      @for (rail of market.paymentRails; track rail.id) {
+        <label ab-radio>
+          <input type="radio" [value]="rail.id" [formField]="transfer.rail" />
+          {{ rail.name }}
+        </label>
+      }
+    </fieldset>
+  }
+
+  <div class="ab-transfer__actions">
+    <button ab-button type="submit" icon="arrow-right" iconPosition="right" [loading]="busy()">
+      <ng-container i18n="@@transfer.continue">Continue</ng-container>
+    </button>
+  </div>
+</form>

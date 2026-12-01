@@ -130,6 +130,14 @@ describe('payments mock handlers', () => {
     expect(payment.status).toBe('CANCELLED');
   });
 
+  it('cancels a payment whose confirmation expired', async () => {
+    const created = (await (await send('/payments', ORDER, 'k7')).json()) as PaymentBody;
+    vi.setSystemTime(Date.now() + 6 * 60_000);
+
+    const payment = (await (await fetch(`${API}/payments/${created.id}`)).json()) as PaymentBody;
+    expect(payment.status).toBe('CANCELLED');
+  });
+
   it('settles transfers to another AlinedBank customer at once', async () => {
     const created = (await (
       await send(

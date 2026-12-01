@@ -1,13 +1,8 @@
 import { HttpResponse, http } from 'msw';
 import type { ApiComponents } from '@ab/shared/data-access';
-import {
-  DEMO_ACCOUNTS,
-  DEMO_TOTALS,
-  DEMO_TRANSACTIONS,
-  NEW_CUSTOMER_ACCOUNT,
-  NEW_CUSTOMER_TOTALS,
-} from './accounts-fixtures';
+import { DEMO_ACCOUNTS, DEMO_TRANSACTIONS, NEW_CUSTOMER_ACCOUNT } from './accounts-fixtures';
 import { mockSession } from './mock-state';
+import { paymentEffect } from './payments-handlers';
 import { problemResponse } from './problem';
 import { currentScenario } from './scenario';
 
@@ -68,6 +63,64 @@ function filterTransactions(
 }
 
 /**
+ * Applies the mock's payments to an account's balances.
+ *
+ * @param account - Account as in the fixtures.
+ * @returns The account with current balances.
+ */
+function withPayments(account: Schemas['Account']): Schemas['Account'] {
+  const effect = paymentEffect(account);
+  const { ledger, available } = account.balances;
+  return {
+    ...account,
+    balances: {
+      ledger: { ...ledger, amountMinor: ledger.amountMinor - effect.ledgerDelta },
+      available: { ...available, amountMinor: available.amountMinor - effect.availableDelta },
+    },
+  };
+}
+
+/**
+ * Sums the balances of accounts per currency, as the back-end would.
+ *
+ * @param accounts - Accounts with current balances.
+ * @returns One total per currency.
+ */
+function totalsOf(accounts: readonly Schemas['Account'][]): Schemas['CurrencyTotal'][] {
+  const totals = new Map<string, Schemas['CurrencyTotal']>();
+  for (const account of accounts) {
+    const total = totals.get(account.currency) ?? {
+      currency: account.currency,
+      ledger: { amountMinor: 0, currency: account.currency },
+      available: { amountMinor: 0, currency: account.currency },
+    };
+    totals.set(account.currency, {
+      currency: account.currency,
+      ledger: {
+        ...total.ledger,
+        amountMinor: total.ledger.amountMinor + account.balances.ledger.amountMinor,
+      },
+      available: {
+        ...total.available,
+        amountMinor: total.available.amountMinor + account.balances.available.amountMinor,
+      },
+    });
+  }
+  return [...totals.values()];
+}
+
+/**
+ * Strips the product details from an account, as `GET /accounts` returns summaries.
+ *
+ * @param account - Account with details.
+ * @returns The summary.
+ */
+function summary(account: Schemas['Account']): Schemas['AccountSummary'] {
+  const { productName: _product, openedOn: _opened, overdraftLimit: _overdraft, ...rest } = account;
+  return rest;
+}
+
+/**
  * Mock handlers of the accounts endpoints, backed by the demo fixtures. Scenarios:
  * `accounts-error` (503 on the list) and `no-accounts` (empty list).
  */
@@ -86,23 +139,16 @@ export const accountsHandlers = [
       });
     }
     const customer = mockSession.customer();
-    if (customer?.kind === 'new') {
-      return HttpResponse.json(
-        customer.status === 'ACTIVE'
-          ? { items: [NEW_CUSTOMER_ACCOUNT], totals: NEW_CUSTOMER_TOTALS }
-          : { items: [], totals: [] },
-      );
-    }
-    if (scenario === 'no-accounts') {
+    if (customer?.kind === 'new' && customer.status !== 'ACTIVE') {
       return HttpResponse.json({ items: [], totals: [] });
     }
-    return HttpResponse.json({
-      items: DEMO_ACCOUNTS.map(
-        ({ productName: _product, openedOn: _opened, overdraftLimit: _overdraft, ...summary }) =>
-          summary,
-      ),
-      totals: DEMO_TOTALS,
-    });
+    if (customer?.kind !== 'new' && scenario === 'no-accounts') {
+      return HttpResponse.json({ items: [], totals: [] });
+    }
+    const accounts = (customer?.kind === 'new' ? [NEW_CUSTOMER_ACCOUNT] : [...DEMO_ACCOUNTS]).map(
+      withPayments,
+    );
+    return HttpResponse.json({ items: accounts.map(summary), totals: totalsOf(accounts) });
   }),
   http.get('*/api/v1/accounts/:accountId', ({ params }) => {
     if (!mockSession.isSignedIn()) {
@@ -111,19 +157,27 @@ export const accountsHandlers = [
     const account = [...DEMO_ACCOUNTS, NEW_CUSTOMER_ACCOUNT].find(
       (candidate) => candidate.id === params['accountId'],
     );
-    return account ? HttpResponse.json(account) : accountNotFound();
+    return account ? HttpResponse.json(withPayments(account)) : accountNotFound();
   }),
   http.get('*/api/v1/accounts/:accountId/transactions', ({ params, request }) => {
     if (!mockSession.isSignedIn()) {
       return unauthenticated();
     }
-    const items =
-      params['accountId'] === NEW_CUSTOMER_ACCOUNT.id
-        ? []
-        : DEMO_TRANSACTIONS[String(params['accountId'])];
-    if (!items) {
+    const account = [...DEMO_ACCOUNTS, NEW_CUSTOMER_ACCOUNT].find(
+      (candidate) => candidate.id === params['accountId'],
+    );
+    if (!account) {
       return accountNotFound();
     }
+    const history =
+      account.id === NEW_CUSTOMER_ACCOUNT.id ? [] : (DEMO_TRANSACTIONS[account.id] ?? []);
+    const moved = paymentEffect(account).transactions;
+    const items = [
+      ...moved.filter((item) => item.status === 'PENDING'),
+      ...history.filter((item) => item.status === 'PENDING'),
+      ...moved.filter((item) => item.status !== 'PENDING'),
+      ...history.filter((item) => item.status !== 'PENDING'),
+    ];
     const query = new URL(request.url).searchParams;
     const matching = filterTransactions(items, query);
     const limit = Math.min(Number(query.get('limit') ?? DEFAULT_LIMIT) || DEFAULT_LIMIT, 100);

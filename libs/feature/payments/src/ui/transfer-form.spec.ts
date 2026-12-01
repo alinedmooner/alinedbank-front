@@ -49,7 +49,7 @@ async function render(serverError: ApiError | null = null) {
     await fixture.whenStable();
   };
   const choose = async (value: string) => {
-    (root.querySelector(`input[name="payee-mode"][value="${value}"]`) as HTMLInputElement).click();
+    (root.querySelector(`[role="radiogroup"] input[value="${value}"]`) as HTMLInputElement).click();
     await fixture.whenStable();
   };
   return { fixture, root, type, error, submit, choose, reviewed, field };

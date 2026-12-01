@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { AccountsStore } from '@ab/feature/accounts';
 import type { Payment } from '../data-access/payment';
+import { PaymentAccounts } from '../data-access/payment-accounts';
 import { PaymentsApi } from '../data-access/payments-api';
 import { payment } from '../testing/fixtures';
 import { PaymentStatusPage } from './payment-status-page';
@@ -13,14 +13,12 @@ async function render(sequence: Payment[]) {
     get.mockResolvedValueOnce(item);
   }
   get.mockResolvedValue(sequence.at(-1) as Payment);
-  const accounts = {
-    load: vi.fn<(options?: { force?: boolean }) => Promise<void>>(() => Promise.resolve()),
-  };
+  const accounts = { refresh: vi.fn<() => Promise<void>>(() => Promise.resolve()) };
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       { provide: PaymentsApi, useValue: { get } },
-      { provide: AccountsStore, useValue: accounts },
+      { provide: PaymentAccounts, useValue: accounts },
     ],
   });
   const fixture = TestBed.createComponent(PaymentStatusPage);
@@ -46,7 +44,7 @@ describe('PaymentStatusPage', () => {
     expect(get).toHaveBeenCalledTimes(2);
     expect(root.querySelector('h1')?.textContent?.trim()).toBe('Money sent');
     expect(root.querySelector('ab-badge')?.textContent?.trim()).toBe('Sent');
-    expect(accounts.load).toHaveBeenCalledWith({ force: true });
+    expect(accounts.refresh).toHaveBeenCalledOnce();
 
     await vi.advanceTimersByTimeAsync(10_000);
     expect(get).toHaveBeenCalledTimes(2);

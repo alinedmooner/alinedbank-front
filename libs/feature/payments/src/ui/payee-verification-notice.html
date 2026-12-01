@@ -1,0 +1,44 @@
+@switch (verification().result) {
+  @case ('match') {
+    <p class="ab-vop">
+      <ab-badge i18n="@@vop.match.badge" tone="success" [dot]="true">Name checked</ab-badge>
+      <span i18n="@@vop.match">The name matches the account holder.</span>
+    </p>
+  }
+  @case ('close-match') {
+    <div class="ab-vop">
+      <p>
+        <ab-badge i18n="@@vop.close.badge" tone="warning" [dot]="true">Almost a match</ab-badge>
+        <span i18n="@@vop.close">The account holder is {{ verification().matchedName }}.</span>
+      </p>
+      <button ab-button type="button" variant="secondary" size="sm" (click)="useMatchedName.emit()">
+        <ng-container i18n="@@vop.close.use">Use this name</ng-container>
+      </button>
+    </div>
+  }
+  @case ('no-match') {
+    <div class="ab-vop ab-vop--danger" role="alert">
+      <p>
+        <strong i18n="@@vop.noMatch.title">The name does not match the account holder.</strong>
+        <span i18n="@@vop.noMatch.body">
+          If you continue, the money may go to someone other than {{ typedName() }} and we may not
+          be able to get it back.
+        </span>
+      </p>
+      <label ab-checkbox>
+        <input type="checkbox" (change)="onAcknowledge($event)" />
+        <ng-container i18n="@@vop.noMatch.ack"
+          >I understand the risk and want to continue.</ng-container
+        >
+      </label>
+    </div>
+  }
+  @default {
+    <p class="ab-vop">
+      <ab-badge i18n="@@vop.notPossible.badge" tone="neutral">Not checked</ab-badge>
+      <span i18n="@@vop.notPossible">
+        We could not check the name with the payee's bank. Make sure the details are right.
+      </span>
+    </p>
+  }
+}
