@@ -1,0 +1,21 @@
+<form class="ab-payee-form" novalidate (submit)="onSubmit($event)">
+  @if (generalError(); as message) {
+    <p class="ab-payee-form__error" role="alert">{{ message }}</p>
+  }
+  <ab-field label="Name" i18n-label="@@payees.name" [state]="payee.name">
+    <input abControl autocomplete="off" [formField]="payee.name" />
+  </ab-field>
+  <ab-field
+    [label]="market.accountIdentifier.label"
+    [hint]="market.accountIdentifier.example"
+    [state]="payee.identifier"
+    [error]="serverError()?.fieldError('identifier.value')?.message"
+  >
+    <input abControl class="al-mono" autocomplete="off" [formField]="payee.identifier" />
+  </ab-field>
+  <div>
+    <button ab-button type="submit" variant="secondary" icon="plus" [loading]="busy()">
+      <ng-container i18n="@@payees.add">Save payee</ng-container>
+    </button>
+  </div>
+</form>

@@ -1,6 +1,6 @@
 import type { OnInit } from '@angular/core';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { MARKET } from '@ab/shared/market';
 import { Button, MoneyPipe } from '@ab/shared/ui';
 import type { AuthorisationInput } from '../data-access/payment';
@@ -20,13 +20,16 @@ import { TransferForm } from '../ui/transfer-form';
  */
 @Component({
   selector: 'ab-transfer-page',
-  imports: [TransferForm, PayeeVerificationNotice, ScaChallenge, Button, MoneyPipe],
+  imports: [RouterLink, TransferForm, PayeeVerificationNotice, ScaChallenge, Button, MoneyPipe],
   templateUrl: './transfer-page.html',
   styleUrl: './transfer-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [TransferStore],
 })
 export class TransferPage implements OnInit {
+  /** Payee to preselect, from the `beneficiary` query parameter. */
+  readonly beneficiary = input<string | undefined>(undefined);
+
   /** The transfer in progress. */
   protected readonly store = inject(TransferStore);
 
@@ -76,10 +79,10 @@ export class TransferPage implements OnInit {
   /**
    * Authorises the payment and opens its status page; a cancelled payment opens it too.
    *
-   * @param input - Code or passkey assertion.
+   * @param confirmation - Code or passkey assertion.
    */
-  protected async onAuthorise(input: AuthorisationInput): Promise<void> {
-    const authorised = await this.store.authorise(input);
+  protected async onAuthorise(confirmation: AuthorisationInput): Promise<void> {
+    const authorised = await this.store.authorise(confirmation);
     const payment = this.store.payment();
     if (payment && (authorised || this.store.error()?.status === 409)) {
       await this.router.navigateByUrl(`/payments/${payment.id}`);

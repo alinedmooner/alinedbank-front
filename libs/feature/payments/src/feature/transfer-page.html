@@ -1,10 +1,16 @@
-<h1 i18n="@@transfer.title">Send money</h1>
+<header class="ab-transfer-page__head">
+  <h1 i18n="@@transfer.title">Send money</h1>
+  <a ab-button variant="link" icon="arrow-right" iconPosition="right" routerLink="beneficiaries">
+    <ng-container i18n="@@payees.manage">Manage payees</ng-container>
+  </a>
+</header>
 
 @switch (store.step()) {
   @case ('form') {
     <ab-transfer-form
       [accounts]="accounts.options()"
       [beneficiaries]="beneficiaries.beneficiaries()"
+      [preselectedBeneficiaryId]="beneficiary() ?? null"
       [serverError]="store.error()"
       [busy]="store.busy()"
       (review)="onReview($event)"

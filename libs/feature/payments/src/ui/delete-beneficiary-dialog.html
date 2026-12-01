@@ -1,0 +1,10 @@
+<ab-dialog size="sm" [heading]="heading" [description]="description">
+  <ab-dialog-footer>
+    <button ab-button type="button" variant="secondary" (click)="ref.close(false)">
+      <ng-container i18n="@@common.cancel">Cancel</ng-container>
+    </button>
+    <button ab-button type="button" (click)="ref.close(true)">
+      <ng-container i18n="@@payees.delete.confirm">Delete payee</ng-container>
+    </button>
+  </ab-dialog-footer>
+</ab-dialog>
