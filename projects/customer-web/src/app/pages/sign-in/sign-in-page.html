@@ -10,4 +10,16 @@
   <button ab-button type="button" size="lg" [fullWidth]="true" [loading]="busy" (click)="signIn()">
     <ng-container i18n="@@signIn.action">Sign in</ng-container>
   </button>
+  <button
+    ab-button
+    type="button"
+    variant="secondary"
+    size="lg"
+    data-test="register"
+    [fullWidth]="true"
+    [disabled]="busy"
+    (click)="register()"
+  >
+    <ng-container i18n="@@signIn.register">Open an account</ng-container>
+  </button>
 </main>

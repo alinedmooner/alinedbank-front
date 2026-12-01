@@ -1,6 +1,12 @@
 import { HttpResponse, http } from 'msw';
 import type { ApiComponents } from '@ab/shared/data-access';
-import { DEMO_ACCOUNTS, DEMO_TOTALS, DEMO_TRANSACTIONS } from './accounts-fixtures';
+import {
+  DEMO_ACCOUNTS,
+  DEMO_TOTALS,
+  DEMO_TRANSACTIONS,
+  NEW_CUSTOMER_ACCOUNT,
+  NEW_CUSTOMER_TOTALS,
+} from './accounts-fixtures';
 import { mockSession } from './mock-state';
 import { problemResponse } from './problem';
 import { currentScenario } from './scenario';
@@ -79,6 +85,14 @@ export const accountsHandlers = [
         detail: 'Try again in a few minutes.',
       });
     }
+    const customer = mockSession.customer();
+    if (customer?.kind === 'new') {
+      return HttpResponse.json(
+        customer.status === 'ACTIVE'
+          ? { items: [NEW_CUSTOMER_ACCOUNT], totals: NEW_CUSTOMER_TOTALS }
+          : { items: [], totals: [] },
+      );
+    }
     if (scenario === 'no-accounts') {
       return HttpResponse.json({ items: [], totals: [] });
     }
@@ -94,14 +108,19 @@ export const accountsHandlers = [
     if (!mockSession.isSignedIn()) {
       return unauthenticated();
     }
-    const account = DEMO_ACCOUNTS.find((candidate) => candidate.id === params['accountId']);
+    const account = [...DEMO_ACCOUNTS, NEW_CUSTOMER_ACCOUNT].find(
+      (candidate) => candidate.id === params['accountId'],
+    );
     return account ? HttpResponse.json(account) : accountNotFound();
   }),
   http.get('*/api/v1/accounts/:accountId/transactions', ({ params, request }) => {
     if (!mockSession.isSignedIn()) {
       return unauthenticated();
     }
-    const items = DEMO_TRANSACTIONS[String(params['accountId'])];
+    const items =
+      params['accountId'] === NEW_CUSTOMER_ACCOUNT.id
+        ? []
+        : DEMO_TRANSACTIONS[String(params['accountId'])];
     if (!items) {
       return accountNotFound();
     }

@@ -7,6 +7,7 @@ import { SignInPage } from './sign-in-page';
 async function render(url: string) {
   const store = {
     signIn: vi.fn<(returnUrl: string | null) => Promise<void>>(() => Promise.resolve()),
+    register: vi.fn<() => Promise<void>>(() => Promise.resolve()),
   };
   TestBed.configureTestingModule({
     providers: [

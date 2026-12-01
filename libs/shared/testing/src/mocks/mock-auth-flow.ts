@@ -18,6 +18,15 @@ export class MockAuthFlow extends AuthFlow {
   }
 
   /**
+   * Registers a new mock customer who must complete onboarding.
+   *
+   * @returns Resolves once the mock session exists.
+   */
+  override async register(): Promise<void> {
+    await fetch('/__mock/register', { method: 'POST' });
+  }
+
+  /**
    * Ends the mock session.
    *
    * @returns Resolves once signed out.

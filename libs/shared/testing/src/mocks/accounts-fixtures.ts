@@ -39,6 +39,24 @@ export const DEMO_ACCOUNTS: readonly Schemas['Account'][] = [
   },
 ];
 
+/** The account opened for a customer who completes onboarding, still empty. */
+export const NEW_CUSTOMER_ACCOUNT: Schemas['Account'] = {
+  id: 'acc_new_current',
+  type: 'CURRENT',
+  name: 'Current account',
+  currency: 'EUR',
+  identifier: { kind: 'IBAN', value: 'ES6000491500051234567892' },
+  status: 'ACTIVE',
+  balances: { ledger: eur(0), available: eur(0) },
+  productName: 'Current account',
+  openedOn: '2026-12-01',
+};
+
+/** Totals of the new customer's account. */
+export const NEW_CUSTOMER_TOTALS: readonly Schemas['CurrencyTotal'][] = [
+  { currency: 'EUR', ledger: eur(0), available: eur(0) },
+];
+
 /** Totals of the demo accounts. */
 export const DEMO_TOTALS: readonly Schemas['CurrencyTotal'][] = [
   { currency: 'EUR', ledger: eur(1_045_075), available: eur(1_030_075) },

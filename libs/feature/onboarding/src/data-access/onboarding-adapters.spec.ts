@@ -1,3 +1,4 @@
+import type { ApiComponents } from '@ab/shared/data-access';
 import { toOnboarding, toPersonalDetailsDto } from './onboarding-adapters';
 
 describe('onboarding adapters', () => {
@@ -31,7 +32,7 @@ describe('onboarding adapters', () => {
     [{ status: 'UNDER_REVIEW' }, 'under-review'],
     [{ identity: 'REJECTED', personalDetails: true }, 'rejected'],
   ] as const)('goes to the right step for %o', (fixture, step) => {
-    const dto = {
+    const dto: ApiComponents['schemas']['Onboarding'] = {
       status: 'status' in fixture ? fixture.status : 'PENDING_KYC',
       personalDetails:
         'personalDetails' in fixture
@@ -61,7 +62,7 @@ describe('onboarding adapters', () => {
           : null,
       requiredDocuments: [],
       canSubmit: false,
-    } as const;
+    };
 
     expect(toOnboarding(dto).step).toBe(step);
   });
