@@ -1,6 +1,6 @@
 import type { Routes } from '@angular/router';
 import { provideIcons } from '@ab/shared/ui';
-import { Fingerprint } from 'lucide';
+import { Fingerprint, Plus, Trash2 } from 'lucide';
 
 /**
  * Routes of the payments feature, mounted lazily under `/payments` by the application, which
@@ -9,12 +9,18 @@ import { Fingerprint } from 'lucide';
 export const PAYMENTS_ROUTES: Routes = [
   {
     path: '',
-    providers: [provideIcons({ Fingerprint })],
+    providers: [provideIcons({ Fingerprint, Plus, Trash2 })],
     children: [
       {
         path: '',
         title: $localize`:@@route.transfer:Send money · AlinedBank`,
         loadComponent: () => import('./feature/transfer-page').then((m) => m.TransferPage),
+      },
+      {
+        path: 'beneficiaries',
+        title: $localize`:@@route.payees:Payees · AlinedBank`,
+        loadComponent: () =>
+          import('./feature/beneficiaries-page').then((m) => m.BeneficiariesPage),
       },
       {
         path: ':paymentId',

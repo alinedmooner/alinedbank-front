@@ -3,6 +3,14 @@
   gap: var(--space-8);
 }
 
+.ab-transfer-page__head {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  justify-content: space-between;
+}
+
 .ab-review {
   display: grid;
   gap: var(--space-6);

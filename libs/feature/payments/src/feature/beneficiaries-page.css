@@ -1,0 +1,57 @@
+:host {
+  display: grid;
+  gap: var(--space-8);
+  max-width: var(--container-narrow);
+}
+
+.ab-payees__head {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.ab-payees__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ab-payees__item {
+  align-items: center;
+  display: flex;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+}
+
+.ab-payees__item + .ab-payees__item {
+  border-top: var(--hairline);
+}
+
+.ab-payees__text {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.ab-payees__name {
+  font: var(--type-body);
+}
+
+.ab-payees__holder {
+  align-items: center;
+  color: var(--text-secondary);
+  display: flex;
+  font: var(--type-body-sm);
+  gap: var(--space-2);
+}
+
+.ab-payees__muted {
+  color: var(--text-secondary);
+  font: var(--type-body-sm);
+}
+
+.ab-payees__add {
+  display: grid;
+  gap: var(--space-4);
+}

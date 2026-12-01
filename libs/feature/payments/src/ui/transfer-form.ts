@@ -91,6 +91,9 @@ export class TransferForm {
   /** Saved beneficiaries. */
   readonly beneficiaries = input.required<readonly Beneficiary[]>();
 
+  /** Payee to select first, e.g. from the payees page. */
+  readonly preselectedBeneficiaryId = input<string | null>(null);
+
   /** Error of the last attempt, whose field errors show on their fields. */
   readonly serverError = input<ApiError | null>(null);
 
@@ -110,7 +113,10 @@ export class TransferForm {
   protected readonly model = linkedSignal<TransferModel>(() => ({
     accountId: this.accounts()[0]?.id ?? '',
     payeeMode: this.beneficiaries().length > 0 ? 'saved' : 'new',
-    beneficiaryId: this.beneficiaries()[0]?.id ?? '',
+    beneficiaryId:
+      this.beneficiaries().find((item) => item.id === this.preselectedBeneficiaryId())?.id ??
+      this.beneficiaries()[0]?.id ??
+      '',
     payeeName: '',
     identifier: '',
     amount: '',

@@ -1,0 +1,55 @@
+<header class="ab-payees__head">
+  <a ab-button variant="link" size="sm" icon="arrow-left" routerLink="/payments">
+    <ng-container i18n="@@transfer.title">Send money</ng-container>
+  </a>
+  <h1 i18n="@@payees.title">Payees</h1>
+</header>
+
+@if (store.status() === 'loading') {
+  <svg ab-loader [size]="32"></svg>
+} @else if (store.beneficiaries().length === 0) {
+  <p class="ab-payees__muted" data-test="empty" i18n="@@payees.empty">
+    You have no saved payees yet.
+  </p>
+} @else {
+  <ul class="ab-payees__list">
+    @for (beneficiary of store.beneficiaries(); track beneficiary.id) {
+      <li class="ab-payees__item">
+        <div class="ab-payees__text">
+          <span class="ab-payees__name">{{ beneficiary.name }}</span>
+          <span class="al-mono ab-payees__muted">{{ beneficiary.identifier.display }}</span>
+          @if (beneficiary.verifiedName; as holder) {
+            <span class="ab-payees__holder">
+              <ab-badge i18n="@@payees.holder" tone="success" size="sm" [dot]="true"
+                >Holder</ab-badge
+              >
+              {{ holder }}
+            </span>
+          }
+        </div>
+        <a
+          ab-button
+          variant="secondary"
+          size="sm"
+          routerLink="/payments"
+          [queryParams]="{ beneficiary: beneficiary.id }"
+        >
+          <ng-container i18n="@@payees.send">Send money</ng-container>
+        </a>
+        <button
+          ab-icon-button
+          type="button"
+          icon="trash-2"
+          data-test="delete"
+          [label]="deleteLabel(beneficiary)"
+          (click)="confirmDelete(beneficiary)"
+        ></button>
+      </li>
+    }
+  </ul>
+}
+
+<section class="ab-payees__add" aria-labelledby="add-title">
+  <h2 id="add-title" i18n="@@payees.addTitle">Add a payee</h2>
+  <ab-beneficiary-form [serverError]="store.error()" [busy]="saving()" (save)="add($event)" />
+</section>

@@ -186,6 +186,22 @@
     "transfer.error.amountFormat": "Escribe un monto válido, por ejemplo {$example}.",
     "transfer.error.amountZero": "Escribe un monto mayor que cero.",
     "transfer.error.amountAvailable": "Es más que tu saldo disponible.",
-    "nav.payments": "Pagos"
+    "nav.payments": "Pagos",
+    "payees.manage": "Gestionar destinatarios",
+    "payees.title": "Destinatarios",
+    "payees.empty": "Aún no tienes destinatarios guardados.",
+    "payees.holder": "Titular",
+    "payees.send": "Enviar dinero",
+    "payees.addTitle": "Añadir un destinatario",
+    "payees.name": "Nombre",
+    "payees.add": "Guardar destinatario",
+    "payees.delete.label": "Eliminar a {$name}",
+    "payees.added": "Destinatario guardado.",
+    "payees.deleted": "Destinatario eliminado.",
+    "payees.delete.title": "¿Eliminar a {$name}?",
+    "payees.delete.body": "Las transferencias anteriores no cambian.",
+    "common.cancel": "Cancelar",
+    "payees.delete.confirm": "Eliminar destinatario",
+    "route.payees": "Destinatarios · AlinedBank"
   }
 }
