@@ -24,8 +24,30 @@ servers:
     description: Same-origin BFF path.
 security:
   - session: []
-tags: []
-paths: {}
+tags:
+  - name: Session
+    description: The signed-in customer's session, as established by the BFF.
+paths:
+  /session:
+    get:
+      tags: [Session]
+      operationId: getSession
+      summary: Read the current session
+      description: |
+        Returns the signed-in customer and session settings. Returns 401 when there is no
+        session; the front-end then offers sign-in, which is a full-page navigation to the BFF
+        (`/oauth2/authorization/keycloak`), outside this API.
+      parameters:
+        - $ref: '#/components/parameters/Traceparent'
+      responses:
+        '200':
+          description: The current session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
 components:
   securitySchemes:
     session:
@@ -96,6 +118,44 @@ components:
           pattern: '^[A-Z]{3}$'
           description: ISO 4217 alphabetic code.
           examples: [EUR]
+    MarketCode:
+      type: string
+      enum: [ES, MX]
+      description: Market (ISO 3166 country) whose rules apply to the customer.
+    Session:
+      type: object
+      description: The signed-in customer and the session settings the front-end enforces.
+      required: [customer, idleTimeoutSeconds]
+      properties:
+        customer:
+          $ref: '#/components/schemas/SessionCustomer'
+        idleTimeoutSeconds:
+          type: integer
+          minimum: 60
+          maximum: 1800
+          description: |
+            Inactivity after which the front-end signs the customer out. The BFF enforces the same
+            timeout on the server session.
+          examples: [300]
+    SessionCustomer:
+      type: object
+      description: Who is signed in.
+      required: [id, displayName, market, locale]
+      properties:
+        id:
+          type: string
+          description: Opaque customer identifier.
+          examples: [cus_01JD4Y2M8T9N]
+        displayName:
+          type: string
+          description: Name to greet the customer with.
+          examples: [Ana]
+        market:
+          $ref: '#/components/schemas/MarketCode'
+        locale:
+          type: string
+          description: Preferred BCP 47 locale.
+          examples: [es-ES]
     PageInfo:
       type: object
       description: Cursor pagination state returned with every list.
