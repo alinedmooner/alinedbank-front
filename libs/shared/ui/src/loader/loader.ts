@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@angular/core';
 
 /** One dot of the mark: its centre on the 4×4 frame and its animation delay. */
 interface LoaderDot {
@@ -21,7 +21,9 @@ const DOTS: readonly LoaderDot[] = [
  * The only loading indicator of the design system: the brand mark, whose three dots light in
  * sequence along the diagonal on a 1.2s cycle (a slow pulse under `prefers-reduced-motion`).
  *
- * Applied to an `<svg>` element and announced as a `status` with an accessible label.
+ * Applied to an `<svg>` element and announced as a `status` with an accessible label, unless
+ * `decorative`: inside a busy button or a region that already announces the wait, a second
+ * live region would make screen readers repeat themselves.
  *
  * @example
  * ```html
@@ -34,11 +36,12 @@ const DOTS: readonly LoaderDot[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'al-loader',
-    role: 'status',
     viewBox: '0 0 4 4',
     '[attr.width]': 'size()',
     '[attr.height]': 'size()',
-    '[attr.aria-label]': 'label()',
+    '[attr.role]': 'decorative() ? null : "status"',
+    '[attr.aria-label]': 'decorative() ? null : label()',
+    '[attr.aria-hidden]': 'decorative() ? "true" : null',
   },
 })
 export class Loader {
@@ -47,6 +50,9 @@ export class Loader {
 
   /** Accessible label announced to assistive technology. */
   readonly label = input($localize`:@@ui.loader.label:Loading`);
+
+  /** Hides the loader from assistive technology when its container already announces the wait. */
+  readonly decorative = input(false, { transform: booleanAttribute });
 
   /** Dots to draw, exposed to the template. */
   protected readonly dots = DOTS;

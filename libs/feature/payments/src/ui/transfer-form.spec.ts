@@ -77,6 +77,33 @@ describe('TransferForm', () => {
     });
   });
 
+  it("keeps the customer's choices when accounts or payees arrive late", async () => {
+    const { fixture, root, type, submit, reviewed } = await render();
+    (
+      root.querySelector('.ab-transfer__payees input[value="ben_lucia"]') as HTMLInputElement
+    )?.click();
+    fixture.componentRef.setInput('beneficiaries', [
+      { ...LUCIA, id: 'ben_carlos', name: 'Carlos Pérez' },
+      LUCIA,
+    ]);
+    await fixture.whenStable();
+    (
+      root.querySelector('.ab-transfer__payees input[value="ben_lucia"]') as HTMLInputElement
+    ).click();
+    await type('Amount', '25');
+
+    fixture.componentRef.setInput('accounts', [...ACCOUNTS]);
+    fixture.componentRef.setInput('beneficiaries', [
+      { ...LUCIA, id: 'ben_carlos', name: 'Carlos Pérez' },
+      LUCIA,
+    ]);
+    await fixture.whenStable();
+    await submit();
+
+    expect(reviewed[0]?.draft.beneficiaryId).toBe('ben_lucia');
+    expect(reviewed[0]?.draft.amount.amountMinor).toBe(2500);
+  });
+
   it('preselects the payee the customer came for', async () => {
     const { fixture, submit, type, reviewed } = await render();
     fixture.componentRef.setInput('beneficiaries', [

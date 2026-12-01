@@ -1,5 +1,5 @@
 @if (loading()) {
-  <svg ab-loader [size]="16"></svg>
+  <svg ab-loader [size]="16" [decorative]="true"></svg>
 } @else if (icon() && iconPosition() === 'left') {
   <svg ab-icon class="al-icon--lead" [name]="icon() ?? ''" [size]="iconSize()"></svg>
 }
