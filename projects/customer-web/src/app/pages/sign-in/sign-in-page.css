@@ -1,0 +1,30 @@
+:host {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--space-6);
+  place-items: center;
+}
+
+.ab-sign-in {
+  display: grid;
+  gap: var(--space-6);
+  max-width: var(--dialog-w-sm);
+  width: 100%;
+}
+
+.ab-sign-in__title {
+  font: var(--type-h2);
+  letter-spacing: var(--tracking-tight);
+}
+
+.ab-sign-in__lead {
+  color: var(--text-secondary);
+}
+
+.ab-sign-in__notice {
+  background: var(--surface-card);
+  border: var(--hairline);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+}

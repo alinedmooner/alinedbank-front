@@ -1,7 +1,7 @@
-import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { provideApi } from '@ab/shared/data-access';
 import { AuthFlow } from './auth-flow';
 import { SessionStore } from './session-store';
 
@@ -27,7 +27,7 @@ function setup() {
   const flow = new FakeAuthFlow();
   TestBed.configureTestingModule({
     providers: [
-      provideHttpClient(),
+      provideApi(),
       provideHttpClientTesting(),
       provideRouter([]),
       { provide: AuthFlow, useValue: flow },

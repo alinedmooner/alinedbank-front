@@ -1,3 +1,4 @@
+import type { HttpInterceptorFn } from '@angular/common/http';
 import type { EnvironmentProviders } from '@angular/core';
 import { makeEnvironmentProviders } from '@angular/core';
 import {
@@ -15,6 +16,11 @@ import { traceparentInterceptor } from './traceparent-interceptor';
 export interface ApiOptions {
   /** Base path of the API on the BFF; defaults to `/api/v1`. */
   readonly baseUrl?: string;
+  /**
+   * Interceptors from other libraries (for example session expiry), run first, before the
+   * built-in chain turns failures into `ApiError`s on the way back.
+   */
+  readonly interceptors?: readonly HttpInterceptorFn[];
 }
 
 /**
@@ -24,7 +30,7 @@ export interface ApiOptions {
  * The browser holds no tokens: the BFF authenticates it with an HttpOnly session cookie, which
  * same-origin requests send automatically.
  *
- * @param options - API base path.
+ * @param options - API base path and additional interceptors.
  * @returns Environment providers for the application configuration.
  * @pattern Provider factory.
  */

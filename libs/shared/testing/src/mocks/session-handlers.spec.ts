@@ -5,7 +5,7 @@ import { sessionHandlers } from './session-handlers';
 const server = setupServer(...sessionHandlers);
 
 describe('session mock handlers', () => {
-  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
     server.resetHandlers();
     mockSession.signOut();

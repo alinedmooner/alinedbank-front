@@ -1,0 +1,13 @@
+<div class="ab-sign-in">
+  <ab-logo [size]="32" />
+  <h1 class="ab-sign-in__title" i18n="@@signIn.title">Sign in to AlinedBank</h1>
+  <p class="ab-sign-in__lead" i18n="@@signIn.lead">
+    Use your passkey or one-time code. We never ask for your password by email or phone.
+  </p>
+  @if (notice(); as text) {
+    <p class="ab-sign-in__notice" role="status">{{ text }}</p>
+  }
+  <button ab-button type="button" size="lg" [fullWidth]="true" [loading]="busy" (click)="signIn()">
+    <ng-container i18n="@@signIn.action">Sign in</ng-container>
+  </button>
+</div>
