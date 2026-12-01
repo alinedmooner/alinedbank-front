@@ -1,5 +1,5 @@
 import type { Routes } from '@angular/router';
-import { authGuard } from '@ab/shared/auth';
+import { activeCustomerGuard, authGuard, onboardingCustomerGuard } from '@ab/shared/auth';
 import { provideIcons } from '@ab/shared/ui';
 import { LogOut, Moon, Sun } from 'lucide';
 
@@ -7,7 +7,8 @@ import { LogOut, Moon, Sun } from 'lucide';
  * Top-level routes of the customer banking application.
  *
  * Public pages are loaded lazily on their own; everything else requires a session
- * (`authGuard`) and renders inside the application shell.
+ * (`authGuard`) and renders inside the application shell. Customers who have not finished
+ * onboarding only reach `/onboarding` (minimal shell); active customers reach the bank.
  */
 export const routes: Routes = [
   {
@@ -16,8 +17,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/sign-in/sign-in-page').then((m) => m.SignInPage),
   },
   {
+    path: 'onboarding',
+    canMatch: [authGuard, onboardingCustomerGuard],
+    providers: [provideIcons({ LogOut, Moon, Sun })],
+    data: { minimal: true },
+    loadComponent: () => import('./shell/app-shell').then((m) => m.AppShell),
+    loadChildren: () => import('@ab/feature/onboarding').then((m) => m.ONBOARDING_ROUTES),
+  },
+  {
     path: '',
-    canMatch: [authGuard],
+    canMatch: [authGuard, activeCustomerGuard],
     providers: [provideIcons({ LogOut, Moon, Sun })],
     loadComponent: () => import('./shell/app-shell').then((m) => m.AppShell),
     children: [

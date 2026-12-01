@@ -1,0 +1,39 @@
+<div class="ab-step">
+  <h2 class="ab-step__title" i18n="@@onboarding.review.title">Check and submit</h2>
+  <dl class="ab-step__summary">
+    <div>
+      <dt i18n="@@onboarding.review.name">Name</dt>
+      <dd>{{ fullName() }}</dd>
+    </div>
+    <div>
+      <dt i18n="@@onboarding.dateOfBirth">Date of birth</dt>
+      <dd>{{ details().dateOfBirth | date: 'longDate' }}</dd>
+    </div>
+    <div>
+      <dt i18n="@@onboarding.nationality">Nationality</dt>
+      <dd>{{ nationality() }}</dd>
+    </div>
+    <div>
+      <dt>{{ market.taxId.label }}</dt>
+      <dd class="al-mono">{{ details().taxId }}</dd>
+    </div>
+    <div>
+      <dt i18n="@@onboarding.address.title">Home address</dt>
+      <dd>{{ address() }}</dd>
+    </div>
+  </dl>
+  <p class="ab-step__lead" i18n="@@onboarding.review.confirm">
+    By submitting, you confirm these details are correct.
+  </p>
+  <div class="ab-step__actions">
+    <button
+      ab-button
+      type="button"
+      data-test="submit"
+      [loading]="busy()"
+      (click)="submitApplication.emit()"
+    >
+      <ng-container i18n="@@onboarding.review.submit">Submit application</ng-container>
+    </button>
+  </div>
+</div>

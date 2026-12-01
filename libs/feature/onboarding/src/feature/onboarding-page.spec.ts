@@ -4,7 +4,7 @@ import { Router, provideRouter } from '@angular/router';
 import { MARKET, SPAIN } from '@ab/shared/market';
 import type { OnboardingState, OnboardingStep } from '../data-access/onboarding';
 import { OnboardingStore } from '../data-access/onboarding-store';
-import { FRESH } from '../testing/fixtures';
+import { DETAILS, FRESH } from '../testing/fixtures';
 import { OnboardingPage } from './onboarding-page';
 
 function setup(step: OnboardingStep, overrides: Partial<OnboardingState> = {}) {
@@ -42,7 +42,7 @@ describe('OnboardingPage', () => {
 
   it('loads the state and shows progress through the four steps', () => {
     const { root, store } = setup('identity', { personalDetails: null });
-    const steps = [...root.querySelectorAll('ol li')];
+    const steps = [...root.querySelectorAll('header ol li')];
 
     expect(store.load).toHaveBeenCalled();
     expect(root.querySelector('h1')?.textContent?.trim()).toBe('Open your account');
@@ -61,10 +61,7 @@ describe('OnboardingPage', () => {
     ['consents', 'ab-consents-step'],
     ['review', 'ab-review-step'],
   ] as const)('shows the %s step', (step, selector) => {
-    const { root } = setup(
-      step,
-      step === 'review' ? { personalDetails: FRESH.personalDetails } : {},
-    );
+    const { root } = setup(step, step === 'review' ? { personalDetails: DETAILS } : {});
 
     expect(root.querySelector(selector)).not.toBeNull();
   });

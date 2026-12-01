@@ -1,0 +1,40 @@
+<form class="ab-step" novalidate (submit)="onSubmit($event)">
+  <h2 class="ab-step__title" i18n="@@onboarding.consents.title">Read and accept</h2>
+  <div class="ab-step__checks">
+    <label ab-checkbox>
+      <input type="checkbox" [formField]="consents.terms" />
+      <ng-container i18n="@@onboarding.consents.terms"
+        >I accept the
+        <a target="_blank" rel="noopener" [href]="terms()?.url">terms and conditions</a
+        >.</ng-container
+      >
+    </label>
+    <label ab-checkbox>
+      <input type="checkbox" [formField]="consents.privacy" />
+      <ng-container i18n="@@onboarding.consents.privacy"
+        >I have read the
+        <a target="_blank" rel="noopener" [href]="privacy()?.url">privacy notice</a>.</ng-container
+      >
+    </label>
+    <label
+      ab-checkbox
+      description="You can change this at any time in your profile."
+      i18n-description="@@onboarding.consents.marketingHint"
+    >
+      <input type="checkbox" [formField]="consents.marketing" />
+      <ng-container i18n="@@onboarding.consents.marketing"
+        >Send me news and offers. Optional.</ng-container
+      >
+    </label>
+  </div>
+  @if (missing()) {
+    <p class="ab-step__error" role="alert" i18n="@@onboarding.consents.missing">
+      Accept the terms and the privacy notice to continue.
+    </p>
+  }
+  <div class="ab-step__actions">
+    <button ab-button type="submit" icon="arrow-right" iconPosition="right" [loading]="busy()">
+      <ng-container i18n="@@onboarding.continue">Continue</ng-container>
+    </button>
+  </div>
+</form>

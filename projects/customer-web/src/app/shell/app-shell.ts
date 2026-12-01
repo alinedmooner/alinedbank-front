@@ -1,5 +1,12 @@
 import type { OnInit } from '@angular/core';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { SessionStore } from '@ab/shared/auth';
 import { Button, DialogService, IconButton, Logo, NavLink, ThemeStore } from '@ab/shared/ui';
@@ -22,6 +29,9 @@ import { SessionTimeoutWatcher } from './session-timeout-watcher';
   providers: [SessionTimeoutWatcher],
 })
 export class AppShell implements OnInit {
+  /** Hides the banking navigation (onboarding); set through route data. */
+  readonly minimal = input(false, { transform: booleanAttribute });
+
   /** Theme preference of the customer. */
   private readonly themeStore = inject(ThemeStore);
 

@@ -1,0 +1,63 @@
+<header class="ab-onboarding__head">
+  <h1 i18n="@@onboarding.title">Open your account</h1>
+  <ol class="ab-onboarding__progress">
+    @for (item of progress; track item.step; let index = $index) {
+      <li
+        [class.ab-onboarding__done]="index < currentIndex()"
+        [attr.aria-current]="index === currentIndex() ? 'step' : null"
+      >
+        {{ item.label }}
+      </li>
+    }
+  </ol>
+</header>
+
+@switch (store.step()) {
+  @case ('personal-details') {
+    <ab-personal-details-step
+      [initial]="store.onboarding()?.personalDetails ?? null"
+      [serverError]="store.error()"
+      [busy]="store.busy()"
+      (save)="saveDetails($event)"
+    />
+  }
+  @case ('identity') {
+    <ab-identity-step
+      [status]="store.onboarding()?.identityVerification ?? 'not-started'"
+      [busy]="store.busy()"
+      (start)="startVerification()"
+    />
+  }
+  @case ('consents') {
+    <ab-consents-step
+      [documents]="store.onboarding()?.requiredDocuments ?? []"
+      [busy]="store.busy()"
+      (save)="saveConsents($event)"
+    />
+  }
+  @case ('review') {
+    @if (store.onboarding()?.personalDetails; as details) {
+      <ab-review-step [details]="details" [busy]="store.busy()" (submitApplication)="submit()" />
+    }
+  }
+  @case ('under-review') {
+    <div class="ab-onboarding__state" role="status">
+      <svg ab-loader [size]="32"></svg>
+      <p i18n="@@onboarding.underReview">
+        We are reviewing your application. This usually takes a few minutes; you can leave this page
+        and come back.
+      </p>
+    </div>
+  }
+  @case ('rejected') {
+    <div class="ab-onboarding__state">
+      <h2 i18n="@@onboarding.rejected.title">We could not verify your identity</h2>
+      <p i18n="@@onboarding.rejected.body">
+        We cannot open your account right now. We have sent you an email with the next steps.
+      </p>
+    </div>
+  }
+  @default {
+    <svg ab-loader [size]="32"></svg>
+  }
+}

@@ -1,0 +1,46 @@
+:host {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.ab-onboarding__head {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.ab-onboarding__progress {
+  color: var(--text-tertiary);
+  counter-reset: step;
+  display: flex;
+  flex-wrap: wrap;
+  font: var(--type-label);
+  gap: var(--space-2) var(--space-6);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ab-onboarding__progress li {
+  counter-increment: step;
+}
+
+/* The step number is decoration; the list order already conveys it. */
+.ab-onboarding__progress li::before {
+  content: counter(step) ' ';
+  font-family: var(--font-mono);
+}
+
+.ab-onboarding__progress li[aria-current='step'] {
+  color: var(--text-body);
+}
+
+.ab-onboarding__done {
+  color: var(--text-secondary);
+}
+
+.ab-onboarding__state {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  max-width: var(--container-narrow);
+}

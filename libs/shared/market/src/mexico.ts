@@ -1,4 +1,4 @@
-import { formatClabe, isValidClabe } from '@ab/shared/util';
+import { formatClabe, isValidClabe, isValidCurp } from '@ab/shared/util';
 import type { MarketStrategy } from './market';
 
 /**
@@ -17,6 +17,8 @@ export const MEXICO: MarketStrategy = {
     normalize: (value) => value.replaceAll(/\s/g, ''),
     format: formatClabe,
   },
+  taxId: { label: 'CURP', isValid: isValidCurp },
+  regionLabel: $localize`:@@market.mx.region:State`,
   paymentRails: [{ id: 'spei', name: 'SPEI', instant: true }],
   verifiesPayee: false,
 };
