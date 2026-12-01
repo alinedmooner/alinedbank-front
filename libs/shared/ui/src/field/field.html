@@ -1,0 +1,25 @@
+<label class="al-field__label" [for]="controlId()">
+  {{ label() }}
+  @if (optional()) {
+    <small i18n="@@ui.field.optional">Optional</small>
+  }
+</label>
+<div [class]="controlClasses()">
+  @if (prefixIcon(); as icon) {
+    <span class="al-control__affix"><svg ab-icon [name]="icon"></svg></span>
+  }
+  <ng-content />
+  @if (suffix(); as text) {
+    <span class="al-control__affix">{{ text }}</span>
+  }
+  @if (isSelect()) {
+    <svg ab-icon class="al-control__chevron" name="chevron-down"></svg>
+  }
+</div>
+@if (errorMessage(); as message) {
+  <div class="al-field__help al-field__help--error" role="alert" [id]="helpId">
+    {{ message }}
+  </div>
+} @else if (hint(); as text) {
+  <div class="al-field__help" [id]="helpId">{{ text }}</div>
+}

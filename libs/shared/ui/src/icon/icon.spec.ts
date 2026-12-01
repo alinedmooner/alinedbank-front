@@ -83,3 +83,21 @@ describe('Icon', () => {
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('does-not-exist'));
   });
 });
+
+describe('Icon core set', () => {
+  it('draws the icons the library itself needs without registration', async () => {
+    @Component({
+      imports: [Icon],
+      template: `<svg ab-icon name="chevron-down"></svg>`,
+      changeDetection: ChangeDetectionStrategy.OnPush,
+    })
+    class CoreHost {}
+
+    const fixture = TestBed.createComponent(CoreHost);
+    await fixture.whenStable();
+
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('path').length).toBeGreaterThan(
+      0,
+    );
+  });
+});

@@ -1,9 +1,24 @@
 import type { EnvironmentProviders } from '@angular/core';
 import { InjectionToken, inject, makeEnvironmentProviders } from '@angular/core';
 import type { IconNode } from 'lucide';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Minus, X } from 'lucide';
 
 /** Icons keyed by their Lucide export name, e.g. `{ ArrowUpRight, Check }`. */
 export type IconSet = Readonly<Record<string, IconNode>>;
+
+/**
+ * Icons the library's own components draw (checkbox tick, select chevron, close, the brand
+ * arrows). Always available, so components work without the application registering them.
+ */
+export const CORE_ICONS: IconSet = {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  Minus,
+  X,
+};
 
 /**
  * Icons registered by each injector, merged on lookup.
@@ -48,7 +63,7 @@ export function provideIcons(icons: IconSet): EnvironmentProviders {
  * Must run in an injection context.
  *
  * @param name - Kebab-case Lucide name.
- * @returns The icon node, or `undefined` when no set registers it.
+ * @returns The icon node, or `undefined` when neither a registered set nor the core set has it.
  */
 export function findIcon(name: string): IconNode | undefined {
   const exportName = toIconExportName(name);
@@ -59,5 +74,5 @@ export function findIcon(name: string): IconNode | undefined {
       return icon;
     }
   }
-  return undefined;
+  return CORE_ICONS[exportName];
 }

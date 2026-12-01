@@ -1,0 +1,6 @@
+<ng-content select="input" />
+<span class="al-check__box" aria-hidden="true"><span class="al-check__dot"></span></span>
+<span class="al-check__label"><ng-content /></span>
+@if (description(); as text) {
+  <span class="al-check__desc">{{ text }}</span>
+}

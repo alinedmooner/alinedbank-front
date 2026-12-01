@@ -1,0 +1,6 @@
+<ng-content select="input" />
+<span class="al-switch__track" aria-hidden="true"><span class="al-switch__thumb"></span></span>
+<span class="al-switch__label"><ng-content /></span>
+@if (description(); as text) {
+  <span class="al-switch__desc">{{ text }}</span>
+}
