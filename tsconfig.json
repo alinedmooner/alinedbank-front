@@ -40,6 +40,12 @@
     },
     {
       "path": "./projects/customer-web/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/tsconfig.lib.json"
+    },
+    {
+      "path": "./libs/tsconfig.spec.json"
     }
   ]
 }

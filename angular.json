@@ -67,6 +67,21 @@
           "builder": "@angular/build:unit-test"
         }
       }
+    },
+    "libs": {
+      "projectType": "library",
+      "root": "libs",
+      "sourceRoot": "libs",
+      "prefix": "ab",
+      "architect": {
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "customer-web:build:development",
+            "tsConfig": "libs/tsconfig.spec.json"
+          }
+        }
+      }
     }
   }
 }
