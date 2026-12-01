@@ -1,0 +1,8 @@
+# Redocly CLI configuration: lints the OpenAPI contract.
+extends:
+  - recommended
+rules:
+  # Paths are added feature by feature; the first version only defines shared components.
+  no-empty-servers: error
+  operation-4xx-response: error
+  info-license-strict: off

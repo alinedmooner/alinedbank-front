@@ -1,0 +1,208 @@
+openapi: 3.1.1
+info:
+  title: AlinedBank API
+  version: 0.1.0
+  summary: Customer banking API consumed by the AlinedBank front-end through its BFF.
+  description: |
+    Contract-first API written by the front-end and implemented by the Spring Boot back-end.
+    The canonical copy lives in the alinedbank-brain repository (`contracts/openapi.yaml`).
+
+    Cross-cutting rules (see `contracts/conventions.md` in alinedbank-brain):
+
+    - Money is `{ amountMinor, currency }`: integer minor units plus ISO 4217 code.
+    - The browser authenticates with an HttpOnly session cookie set by the BFF; it never holds
+      access tokens. State-changing requests carry the `X-XSRF-TOKEN` header echoing the
+      `XSRF-TOKEN` cookie.
+    - Every request carries a W3C `traceparent` header.
+    - Every request that moves money carries an `Idempotency-Key`.
+    - Errors are RFC 9457 problem details (`application/problem+json`).
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+servers:
+  - url: /api/v1
+    description: Same-origin BFF path.
+security:
+  - session: []
+tags: []
+paths: {}
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: SESSION
+      description: HttpOnly, Secure, SameSite=Strict session cookie issued by the BFF.
+  parameters:
+    Traceparent:
+      name: traceparent
+      in: header
+      required: true
+      description: W3C Trace Context header (`00-<trace-id>-<span-id>-01`) generated per request.
+      schema:
+        type: string
+        pattern: '^00-[0-9a-f]{32}-[0-9a-f]{16}-0[01]$'
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: |
+        UUID chosen by the client for one user intent (for example one transfer confirmation)
+        and reused on every retry of it. The server stores the key with a hash of the request
+        and replays the original response for repeats; the same key with a different payload
+        is rejected with 409.
+      schema:
+        type: string
+        format: uuid
+    XsrfToken:
+      name: X-XSRF-TOKEN
+      in: header
+      required: true
+      description: Echo of the `XSRF-TOKEN` cookie, required on POST, PUT, PATCH and DELETE.
+      schema:
+        type: string
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque cursor from a previous page's `nextCursor`.
+      schema:
+        type: string
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Maximum number of items to return.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  schemas:
+    Money:
+      type: object
+      description: An amount in integer minor units of an ISO 4217 currency.
+      required: [amountMinor, currency]
+      properties:
+        amountMinor:
+          type: integer
+          format: int64
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+          description: Minor units (cents for EUR); negative for debits where signed.
+          examples: [125050]
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          description: ISO 4217 alphabetic code.
+          examples: [EUR]
+    PageInfo:
+      type: object
+      description: Cursor pagination state returned with every list.
+      required: [hasMore]
+      properties:
+        nextCursor:
+          type: [string, 'null']
+          description: Cursor for the next page, `null` on the last page.
+        hasMore:
+          type: boolean
+    FieldError:
+      type: object
+      description: A validation failure on one request field.
+      required: [field, code, message]
+      properties:
+        field:
+          type: string
+          description: Dotted path of the field in the request body, e.g. `creditor.iban`.
+          examples: [creditor.iban]
+        code:
+          type: string
+          description: Stable machine-readable code, e.g. `invalid_iban`.
+          examples: [invalid_iban]
+        message:
+          type: string
+          description: End-user readable message in the request's `Accept-Language`.
+          examples: [Enter a valid IBAN.]
+    ProblemDetails:
+      type: object
+      description: RFC 9457 problem details with AlinedBank extensions.
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          description: URI identifying the problem type; `about:blank` when generic.
+          examples: [https://alinedbank.example/problems/insufficient-funds]
+        title:
+          type: string
+          description: Short, end-user readable summary of the problem type.
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+          description: End-user readable explanation of this occurrence.
+        instance:
+          type: string
+          format: uri-reference
+        code:
+          type: string
+          description: Stable machine-readable code the front-end can branch on.
+          examples: [insufficient_funds]
+        traceId:
+          type: string
+          description: Trace id of the request, for support.
+        errors:
+          type: array
+          description: Field validation failures (status 400 or 422).
+          items:
+            $ref: '#/components/schemas/FieldError'
+  responses:
+    BadRequest:
+      description: The request is malformed.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Unauthorized:
+      description: No valid session; the front-end sends the user to sign in.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Forbidden:
+      description: The session may not access this resource or needs step-up authentication.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    NotFound:
+      description: The resource does not exist or does not belong to the customer.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Conflict:
+      description: Conflicting state, or an idempotency key reused with a different payload.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    UnprocessableContent:
+      description: Business validation failed; field errors are listed in `errors`.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    TooManyRequests:
+      description: Rate limit exceeded; retry after the `Retry-After` header.
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying.
+          schema:
+            type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
