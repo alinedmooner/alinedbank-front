@@ -2,7 +2,7 @@
   <h2 class="ab-step__title" i18n="@@onboarding.identity.title">Verify your identity</h2>
   @if (status() === 'in-progress') {
     <div class="ab-step__status" role="status">
-      <svg ab-loader [size]="24"></svg>
+      <svg ab-loader [size]="24" [decorative]="true"></svg>
       <p i18n="@@onboarding.identity.checking">Checking your identity. This takes a few seconds.</p>
     </div>
   } @else {

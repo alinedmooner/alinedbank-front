@@ -18,7 +18,7 @@
   }
   @if (!failed() && current.status !== 'settled') {
     <div class="ab-status__progress" role="status">
-      <svg ab-loader [size]="20"></svg>
+      <svg ab-loader [size]="20" [decorative]="true"></svg>
       <span i18n="@@payment.sending">It usually takes a few seconds.</span>
     </div>
   }

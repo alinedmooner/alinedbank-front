@@ -23,6 +23,7 @@ describe('IdentityStep', () => {
   it('shows progress while the provider checks', async () => {
     const { root } = await render('in-progress');
 
+    expect(root.querySelectorAll('[role="status"]')).toHaveLength(1);
     expect(root.querySelector('[role="status"]')?.textContent).toContain('Checking your identity');
     expect(root.querySelector('button')).toBeNull();
   });

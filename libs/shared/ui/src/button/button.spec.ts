@@ -100,7 +100,8 @@ describe('Button', () => {
     host.loading.set(true);
     await fixture.whenStable();
 
-    expect(button.querySelector('.al-loader')).not.toBeNull();
+    expect(button.querySelector('.al-loader')?.getAttribute('aria-hidden')).toBe('true');
+    expect(button.querySelector('[role="status"]')).toBeNull();
     expect(button.querySelector('[data-icon="plus"]')).toBeNull();
     expect(button.disabled).toBe(true);
     expect(button.getAttribute('aria-busy')).toBe('true');

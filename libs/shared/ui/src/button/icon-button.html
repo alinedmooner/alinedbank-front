@@ -1,5 +1,5 @@
 @if (loading()) {
-  <svg ab-loader [size]="iconSize()"></svg>
+  <svg ab-loader [size]="iconSize()" [decorative]="true"></svg>
 } @else {
   <svg ab-icon [name]="icon()" [size]="iconSize()"></svg>
 }

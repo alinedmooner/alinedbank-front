@@ -67,6 +67,16 @@ function isNew(payeeMode: string): boolean {
   return payeeMode === 'new';
 }
 
+/** Inputs the form model depends on. */
+interface TransferSource {
+  /** Accounts money can leave from. */
+  readonly accounts: readonly AccountOption[];
+  /** Saved beneficiaries. */
+  readonly beneficiaries: readonly Beneficiary[];
+  /** Payee to select first. */
+  readonly preselected: string | null;
+}
+
 /** Longest concept a SEPA or SPEI transfer carries. */
 const MAX_REMITTANCE = 140;
 
@@ -110,20 +120,69 @@ export class TransferForm {
   private readonly locale = inject(LOCALE_ID);
 
   /** Form model; defaults follow the inputs. */
-  protected readonly model = linkedSignal<TransferModel>(() => ({
-    accountId: this.accounts()[0]?.id ?? '',
-    payeeMode: this.beneficiaries().length > 0 ? 'saved' : 'new',
-    beneficiaryId:
-      this.beneficiaries().find((item) => item.id === this.preselectedBeneficiaryId())?.id ??
-      this.beneficiaries()[0]?.id ??
-      '',
-    payeeName: '',
-    identifier: '',
-    amount: '',
-    remittance: '',
-    rail: this.market.paymentRails[0]?.id ?? '',
-    save: false,
-  }));
+  protected readonly model = linkedSignal<TransferSource, TransferModel>({
+    source: () => ({
+      accounts: this.accounts(),
+      beneficiaries: this.beneficiaries(),
+      preselected: this.preselectedBeneficiaryId(),
+    }),
+    computation: (source, previous) => this.reconcile(source, previous?.value, previous?.source),
+  });
+
+  /**
+   * Builds the form model when accounts or payees change, keeping what the customer already
+   * chose and only filling what is missing or no longer valid. Data that arrives late (accounts
+   * still loading, payees refreshed) must never silently change the transfer.
+   *
+   * @param source - Current accounts, payees and preselected payee.
+   * @param previous - Model before the change, if any.
+   * @param previousSource - Inputs before the change, if any.
+   * @returns The reconciled model.
+   */
+  private reconcile(
+    source: TransferSource,
+    previous: TransferModel | undefined,
+    previousSource: TransferSource | undefined,
+  ): TransferModel {
+    const hasAccount = (id: string | undefined): boolean =>
+      source.accounts.some((account) => account.id === id);
+    const hasPayee = (id: string | null | undefined): boolean =>
+      source.beneficiaries.some((beneficiary) => beneficiary.id === id);
+    const defaultPayee = hasPayee(source.preselected)
+      ? (source.preselected ?? '')
+      : (source.beneficiaries[0]?.id ?? '');
+    if (!previous) {
+      return {
+        accountId: source.accounts[0]?.id ?? '',
+        payeeMode: source.beneficiaries.length > 0 ? 'saved' : 'new',
+        beneficiaryId: defaultPayee,
+        payeeName: '',
+        identifier: '',
+        amount: '',
+        remittance: '',
+        rail: this.market.paymentRails[0]?.id ?? '',
+        save: false,
+      };
+    }
+    const typingNewPayee = Boolean(previous.payeeName || previous.identifier);
+    if (source.preselected !== previousSource?.preselected && hasPayee(source.preselected)) {
+      // A new preselection (e.g. "Send money" on the payees page) is an explicit choice.
+      return { ...previous, payeeMode: 'saved', beneficiaryId: source.preselected ?? '' };
+    }
+    return {
+      ...previous,
+      accountId: hasAccount(previous.accountId)
+        ? previous.accountId
+        : (source.accounts[0]?.id ?? ''),
+      payeeMode:
+        source.beneficiaries.length === 0
+          ? 'new'
+          : previous.payeeMode === 'new' && !typingNewPayee
+            ? 'saved'
+            : previous.payeeMode,
+      beneficiaryId: hasPayee(previous.beneficiaryId) ? previous.beneficiaryId : defaultPayee,
+    };
+  }
 
   /** Selected source account. */
   protected readonly account = computed(() =>
