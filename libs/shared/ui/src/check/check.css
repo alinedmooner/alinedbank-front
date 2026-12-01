@@ -1,0 +1,5 @@
+/* Mirrors the design system's al-check--disabled when the native input is disabled. */
+:host:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}

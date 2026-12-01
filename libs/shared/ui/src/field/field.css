@@ -1,0 +1,9 @@
+/* Mirrors the design system's al-control--disabled when the native control is disabled
+   (Signal Forms disables the element itself, not the wrapper). */
+.al-control:has(:disabled),
+.al-control:has(:disabled):hover {
+  background: var(--input-disabled-bg);
+  border-color: var(--input-border);
+  color: var(--input-disabled-fg);
+  cursor: not-allowed;
+}
