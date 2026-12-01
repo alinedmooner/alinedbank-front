@@ -1,0 +1,14 @@
+@if (icon(); as name) {
+  <svg ab-icon [name]="name" [size]="iconSize()"></svg>
+}
+<span class="al-tag__label"><ng-content /></span>
+@if (showRemove()) {
+  <button
+    type="button"
+    class="al-tag__remove"
+    [attr.aria-label]="removeLabel()"
+    (click)="remove($event)"
+  >
+    <svg ab-icon name="x" [size]="12" [strokeWidth]="2"></svg>
+  </button>
+}
