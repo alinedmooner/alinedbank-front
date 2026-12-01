@@ -19,7 +19,9 @@ describe('MoneyPipe', () => {
   });
 
   it('renders nothing for a missing amount', () => {
-    expect(pipeFor('en-GB').transform(null)).toBe('');
-    expect(pipeFor('en-GB').transform(undefined)).toBe('');
+    const pipe = pipeFor('en-GB');
+
+    expect(pipe.transform(null)).toBe('');
+    expect(pipe.transform(undefined)).toBe('');
   });
 });
