@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compareTranslations, placeholders } from './compare-translations.ts';
+import { compareTranslations, placeholders } from './compare-translations.mts';
 
 describe('placeholders', () => {
   it('lists the ICU and element placeholders of a message, sorted', () => {

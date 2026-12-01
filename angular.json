@@ -45,7 +45,8 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "localize": true
             },
             "development": {
               "optimization": false,
@@ -72,6 +73,12 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "es-ES": {
+              "localize": ["es-ES"]
+            },
+            "es-MX": {
+              "localize": ["es-MX"]
             }
           },
           "defaultConfiguration": "production"
@@ -88,12 +95,29 @@
             "bff": {
               "buildTarget": "customer-web:build:bff",
               "proxyConfig": "projects/customer-web/proxy.bff.json"
+            },
+            "es-ES": {
+              "buildTarget": "customer-web:build:development,es-ES"
+            },
+            "es-MX": {
+              "buildTarget": "customer-web:build:development,es-MX"
             }
           },
           "defaultConfiguration": "development"
         },
         "test": {
           "builder": "@angular/build:unit-test"
+        }
+      },
+      "i18n": {
+        "sourceLocale": "en",
+        "locales": {
+          "es-ES": {
+            "translation": "projects/customer-web/src/locale/messages.es-ES.json"
+          },
+          "es-MX": {
+            "translation": "projects/customer-web/src/locale/messages.es-MX.json"
+          }
         }
       }
     },
