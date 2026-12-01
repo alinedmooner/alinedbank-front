@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { SessionStore } from '@ab/shared/auth';
 import type { Theme } from '@ab/shared/ui';
@@ -8,14 +8,17 @@ import { DialogService, ThemeStore } from '@ab/shared/ui';
 import { AppShell } from './app-shell';
 import { SessionTimeoutWatcher } from './session-timeout-watcher';
 
-async function render() {
+async function render(minimal = false) {
   const theme = signal<Theme>('light');
   const themeStore = { theme, setPreference: vi.fn<(preference: string) => void>() };
   const session = { signOut: vi.fn<() => Promise<void>>(() => Promise.resolve()) };
   const dialogs = { closeAll: vi.fn<() => void>() };
   TestBed.configureTestingModule({
     providers: [
-      provideRouter([{ path: '', component: AppShell, children: [] }]),
+      provideRouter(
+        [{ path: '', component: AppShell, data: { minimal }, children: [] }],
+        withComponentInputBinding(),
+      ),
       { provide: ThemeStore, useValue: themeStore },
       { provide: SessionStore, useValue: session },
       { provide: DialogService, useValue: dialogs },
@@ -49,6 +52,14 @@ describe('AppShell', () => {
     expect(
       [...nav.querySelectorAll('a.al-navlink')].map((link) => link.textContent?.trim()),
     ).toContain('Home');
+  });
+
+  it('hides the banking navigation in minimal mode, keeping sign-out', async () => {
+    const { root } = await render(true);
+
+    expect(root.querySelector('nav')).toBeNull();
+    expect(root.querySelector('[data-test="sign-out"]')).not.toBeNull();
+    expect(root.querySelector('main#main')).not.toBeNull();
   });
 
   it('renders the page in a focusable main landmark', async () => {
