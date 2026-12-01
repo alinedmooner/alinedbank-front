@@ -6,6 +6,7 @@ import { SessionStore } from '@ab/shared/auth';
 import type { Theme } from '@ab/shared/ui';
 import { DialogService, ThemeStore } from '@ab/shared/ui';
 import { AppShell } from './app-shell';
+import { SessionTimeoutWatcher } from './session-timeout-watcher';
 
 async function render() {
   const theme = signal<Theme>('light');
@@ -19,6 +20,11 @@ async function render() {
       { provide: SessionStore, useValue: session },
       { provide: DialogService, useValue: dialogs },
     ],
+  });
+  TestBed.overrideComponent(AppShell, {
+    set: {
+      providers: [{ provide: SessionTimeoutWatcher, useValue: { start: vi.fn<() => void>() } }],
+    },
   });
   const harness = await RouterTestingHarness.create('/');
   const root = harness.routeNativeElement as HTMLElement;
