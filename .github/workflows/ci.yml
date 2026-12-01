@@ -49,5 +49,11 @@ jobs:
       - name: Unit tests (Vitest)
         run: pnpm test
 
+      - name: Tool tests (node:test)
+        run: pnpm test:tools
+
+      - name: Check translations
+        run: pnpm i18n:check
+
       - name: Production build
         run: pnpm build

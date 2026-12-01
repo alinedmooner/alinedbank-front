@@ -1,0 +1,30 @@
+{
+  "locale": "es-ES",
+  "translations": {
+    "ui.dialog.close": "Cerrar",
+    "ui.field.optional": "Opcional",
+    "ui.loader.label": "Cargando",
+    "ui.tag.remove": "Quitar",
+    "ui.toast.dismiss": "Descartar",
+    "shell.skipToContent": "Saltar al contenido",
+    "route.signIn": "Iniciar sesión · AlinedBank",
+    "route.home": "Inicio · AlinedBank",
+    "home.greeting": "Hola, {$INTERPOLATION}.",
+    "signIn.title": "Inicia sesión en AlinedBank",
+    "signIn.lead": " Usa tu llave de acceso o un código de un solo uso. Nunca te pediremos tu contraseña por correo ni por teléfono. ",
+    "signIn.action": "Iniciar sesión",
+    "signIn.notice.expired": "Tu sesión ha terminado. Vuelve a iniciar sesión para continuar.",
+    "signIn.notice.idle": "Hemos cerrado tu sesión tras un periodo de inactividad.",
+    "signIn.notice.signedOut": "Has cerrado sesión.",
+    "shell.nav.label": "Principal",
+    "shell.signOut": "Cerrar sesión",
+    "shell.theme.toDark": "Cambiar al tema oscuro",
+    "shell.theme.toLight": "Cambiar al tema claro",
+    "nav.home": "Inicio",
+    "sessionTimeout.countdown": " Cerraremos tu sesión en {$START_TAG_STRONG}{$INTERPOLATION}{$CLOSE_TAG_STRONG} segundos. ",
+    "sessionTimeout.signOut": "Cerrar sesión",
+    "sessionTimeout.stay": "Seguir conectado",
+    "sessionTimeout.title": "¿Sigues ahí?",
+    "sessionTimeout.description": "Por tu seguridad, cerramos la sesión tras unos minutos sin actividad."
+  }
+}
