@@ -51,6 +51,21 @@
     "accounts.balance.ledgerShort": "Saldo",
     "accounts.type.current": "Cuenta corriente",
     "accounts.type.savings": "Cuenta de ahorro",
-    "nav.accounts": "Cuentas"
+    "nav.accounts": "Cuentas",
+    "accounts.views": "Vistas de la cuenta",
+    "accounts.tab.transactions": "Movimientos",
+    "transactions.noMatch": "Ningún movimiento coincide con estos filtros.",
+    "transactions.none": "Todavía no hay movimientos.",
+    "transactions.status.pending": "Pendiente",
+    "transactions.loadMore": "Cargar más",
+    "transactions.error": "No hemos podido cargar tus movimientos.",
+    "transactions.filter.search": "Buscar",
+    "transactions.filter.direction": "Tipo de movimiento",
+    "transactions.filter.all": "Todos",
+    "transactions.filter.in": "Ingresos",
+    "transactions.filter.out": "Gastos",
+    "transactions.filter.from": "Desde",
+    "transactions.filter.to": "Hasta",
+    "transactions.status.reversed": "Anulado"
   }
 }

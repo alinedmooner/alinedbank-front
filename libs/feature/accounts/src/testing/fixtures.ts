@@ -1,4 +1,4 @@
-import type { AccountDetail, AccountSummary } from '../data-access/account';
+import type { AccountDetail, AccountSummary, Transaction } from '../data-access/account';
 
 /** A current account as listed. */
 export const EVERYDAY: AccountSummary = {
@@ -23,3 +23,28 @@ export const EVERYDAY_DETAIL: AccountDetail = {
   openedOn: '2024-03-01',
   overdraftLimit: null,
 };
+
+/**
+ * Builds a transaction for tests.
+ *
+ * @param overrides - Fields to change.
+ * @returns A booked card payment of 42,50 € unless overridden.
+ */
+export function transaction(overrides: Partial<Transaction> = {}): Transaction {
+  return {
+    id: 'txn_1',
+    status: 'booked',
+    direction: 'debit',
+    amount: { amountMinor: 4_250, currency: 'EUR' },
+    signedAmount: { amountMinor: -4_250, currency: 'EUR' },
+    description: 'Card payment',
+    counterpartyName: 'Mercadona',
+    createdAt: '2026-11-30T18:20:00Z',
+    bookedAt: '2026-11-30T18:21:00Z',
+    valueDate: '2026-11-30',
+    reference: null,
+    category: 'groceries',
+    balanceAfter: { amountMinor: 245_075, currency: 'EUR' },
+    ...overrides,
+  };
+}

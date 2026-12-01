@@ -55,27 +55,91 @@
     </div>
   </section>
 
-  <section class="ab-detail__details" aria-labelledby="details-title">
-    <h2 id="details-title" class="ab-detail__section-title" i18n="@@accounts.details">Details</h2>
-    <dl class="ab-detail__list">
-      <div>
-        <dt i18n="@@accounts.details.product">Product</dt>
-        <dd>{{ detail.productName }}</dd>
-      </div>
-      <div>
-        <dt i18n="@@accounts.details.openedOn">Opened on</dt>
-        <dd>{{ detail.openedOn | date: 'longDate' }}</dd>
-      </div>
-      <div>
-        <dt i18n="@@accounts.details.currency">Currency</dt>
-        <dd>{{ detail.currency }}</dd>
-      </div>
-      @if (detail.overdraftLimit; as overdraft) {
-        <div>
-          <dt i18n="@@accounts.details.overdraft">Authorised overdraft</dt>
-          <dd class="al-mono">{{ overdraft | money }}</dd>
-        </div>
+  <ab-tabs>
+    <div
+      ab-tab-list
+      aria-label="Account views"
+      i18n-aria-label="@@accounts.views"
+      [(selectedTab)]="selectedTab"
+    >
+      <button ab-tab type="button" value="transactions" i18n="@@accounts.tab.transactions">
+        Transactions
+      </button>
+      <button ab-tab type="button" value="details" i18n="@@accounts.details">Details</button>
+    </div>
+    <div ab-tab-panel value="transactions" class="ab-detail__history">
+      <ab-transaction-filters (filtersChange)="filter($event)" />
+      @if (history.status() === 'loading') {
+        <svg ab-loader [size]="32"></svg>
+      } @else if (history.items().length === 0 && history.status() === 'loaded') {
+        <p class="ab-detail__lead" data-test="no-transactions">
+          @if (history.filters()) {
+            <ng-container i18n="@@transactions.noMatch"
+              >No transactions match these filters.</ng-container
+            >
+          } @else {
+            <ng-container i18n="@@transactions.none">No transactions yet.</ng-container>
+          }
+        </p>
+      } @else {
+        @for (group of groups(); track group.key) {
+          <section class="ab-detail__group" [attr.aria-labelledby]="'group-' + group.key">
+            <h3 class="ab-detail__group-title" data-test="group" [id]="'group-' + group.key">
+              @if (group.pending) {
+                <ng-container i18n="@@transactions.status.pending">Pending</ng-container>
+              } @else {
+                {{ group.date | date: 'fullDate' }}
+              }
+            </h3>
+            <ul class="ab-detail__rows">
+              @for (item of group.items; track item.id) {
+                <li><ab-transaction-row [transaction]="item" /></li>
+              }
+            </ul>
+          </section>
+        }
       }
-    </dl>
-  </section>
+      @if (history.status() === 'error') {
+        <div class="al-panel ab-detail__state" role="alert">
+          <p>{{ history.error()?.title ?? historyError }}</p>
+          <button ab-button type="button" variant="secondary" (click)="retryHistory()">
+            <ng-container i18n="@@common.retry">Try again</ng-container>
+          </button>
+        </div>
+      } @else if (history.hasMore()) {
+        <button
+          ab-button
+          type="button"
+          variant="secondary"
+          data-test="load-more"
+          [loading]="history.status() === 'loading-more'"
+          (click)="history.loadMore()"
+        >
+          <ng-container i18n="@@transactions.loadMore">Load more</ng-container>
+        </button>
+      }
+    </div>
+    <div ab-tab-panel value="details" class="ab-detail__details">
+      <dl class="ab-detail__list">
+        <div>
+          <dt i18n="@@accounts.details.product">Product</dt>
+          <dd>{{ detail.productName }}</dd>
+        </div>
+        <div>
+          <dt i18n="@@accounts.details.openedOn">Opened on</dt>
+          <dd>{{ detail.openedOn | date: 'longDate' }}</dd>
+        </div>
+        <div>
+          <dt i18n="@@accounts.details.currency">Currency</dt>
+          <dd>{{ detail.currency }}</dd>
+        </div>
+        @if (detail.overdraftLimit; as overdraft) {
+          <div>
+            <dt i18n="@@accounts.details.overdraft">Authorised overdraft</dt>
+            <dd class="al-mono">{{ overdraft | money }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+  </ab-tabs>
 }

@@ -4,13 +4,28 @@ import { provideRouter } from '@angular/router';
 import { ApiError } from '@ab/shared/data-access';
 import { ToastStore } from '@ab/shared/ui';
 import { AccountsApi } from '../data-access/accounts-api';
-import { EVERYDAY_DETAIL } from '../testing/fixtures';
+import type { TransactionPage } from '../data-access/account';
+import { EVERYDAY_DETAIL, transaction } from '../testing/fixtures';
 import { AccountDetailPage } from './account-detail-page';
+
+const FIRST_PAGE: TransactionPage = {
+  items: [
+    transaction({ id: 'p1', status: 'pending', bookedAt: null, counterpartyName: 'Repsol' }),
+    transaction({ id: 'b1', counterpartyName: 'Mercadona' }),
+  ],
+  nextCursor: 'c2',
+  hasMore: true,
+};
 
 async function render(
   get: (id: string) => Promise<unknown> = () => Promise.resolve(EVERYDAY_DETAIL),
 ) {
-  const api = { get: vi.fn<(id: string) => Promise<unknown>>(get) };
+  const api = {
+    get: vi.fn<(id: string) => Promise<unknown>>(get),
+    transactions: vi.fn<(id: string, query: unknown) => Promise<TransactionPage>>(() =>
+      Promise.resolve(FIRST_PAGE),
+    ),
+  };
   const clipboard = { copy: vi.fn<(text: string) => boolean>(() => true) };
   const toasts = { show: vi.fn<(options: { title: string }) => number>(() => 1) };
   TestBed.configureTestingModule({
@@ -69,6 +84,28 @@ describe('AccountDetailPage', () => {
     const terms = [...root.querySelectorAll('dt')].map((term) => term.textContent?.trim());
 
     expect(terms).toEqual(['Product', 'Opened on', 'Currency']);
+  });
+
+  it('shows the transaction history in a tab, pending first, then by day', async () => {
+    const { root, api } = await render();
+    const tabs = [...root.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent?.trim());
+    const headings = [...root.querySelectorAll('[data-test="group"]')].map((heading) =>
+      heading.textContent?.trim(),
+    );
+
+    expect(tabs).toEqual(['Transactions', 'Details']);
+    expect(api.transactions).toHaveBeenCalledWith('acc_1', { limit: 20 });
+    expect(headings[0]).toBe('Pending');
+    expect(headings).toHaveLength(2);
+    expect(root.querySelectorAll('ab-transaction-row')).toHaveLength(2);
+  });
+
+  it('loads the next page on request', async () => {
+    const { root, api } = await render();
+
+    (root.querySelector('[data-test="load-more"]') as HTMLButtonElement).click();
+
+    expect(api.transactions).toHaveBeenLastCalledWith('acc_1', { limit: 20, cursor: 'c2' });
   });
 
   it('says when the account does not exist', async () => {
