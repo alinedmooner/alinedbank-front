@@ -1,5 +1,6 @@
 import { setupServer } from 'msw/node';
 import { mockSession } from './mock-state';
+import { SCENARIO_STORAGE_KEY } from './scenario';
 import { sessionHandlers } from './session-handlers';
 
 const server = setupServer(...sessionHandlers);
@@ -9,6 +10,7 @@ describe('session mock handlers', () => {
   afterEach(() => {
     server.resetHandlers();
     mockSession.signOut();
+    sessionStorage.removeItem(SCENARIO_STORAGE_KEY);
   });
   afterAll(() => server.close());
 
@@ -26,6 +28,16 @@ describe('session mock handlers', () => {
 
     expect(response.status).toBe(200);
     expect(body.customer).toMatchObject({ displayName: 'Ana', market: 'ES' });
+  });
+
+  it('shortens the idle timeout in the short-session scenario', async () => {
+    sessionStorage.setItem(SCENARIO_STORAGE_KEY, 'short-session');
+    await fetch('http://localhost/__mock/sign-in', { method: 'POST' });
+    const body = (await (await fetch('http://localhost/api/v1/session')).json()) as {
+      idleTimeoutSeconds: number;
+    };
+
+    expect(body.idleTimeoutSeconds).toBe(75);
   });
 
   it('signs out on POST /logout', async () => {

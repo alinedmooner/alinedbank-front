@@ -1,12 +1,15 @@
+import type { OnInit } from '@angular/core';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { SessionStore } from '@ab/shared/auth';
 import { Button, DialogService, IconButton, Logo, NavLink, ThemeStore } from '@ab/shared/ui';
 import { NAV_ITEMS } from './nav-items';
+import { SessionTimeoutWatcher } from './session-timeout-watcher';
 
 /**
  * Layout of every page behind sign-in: a sticky banner with the logo, the primary navigation,
  * the theme switch and sign-out, then the page in the `main` landmark the skip link targets.
+ * While it is shown, the session's inactivity timeout is enforced.
  *
  * @pattern Container (smart) layout component; pages render inside its router outlet.
  */
@@ -16,8 +19,9 @@ import { NAV_ITEMS } from './nav-items';
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [SessionTimeoutWatcher],
 })
-export class AppShell {
+export class AppShell implements OnInit {
   /** Theme preference of the customer. */
   private readonly themeStore = inject(ThemeStore);
 
@@ -29,6 +33,9 @@ export class AppShell {
 
   /** Router, to show the sign-in page afterwards. */
   private readonly router = inject(Router);
+
+  /** Inactivity timeout of the signed-in area. */
+  private readonly timeoutWatcher = inject(SessionTimeoutWatcher);
 
   /** Entries of the primary navigation. */
   protected readonly navItems = NAV_ITEMS;
@@ -47,6 +54,11 @@ export class AppShell {
       ? $localize`:@@shell.theme.toDark:Switch to dark theme`
       : $localize`:@@shell.theme.toLight:Switch to light theme`,
   );
+
+  /** Starts enforcing the inactivity timeout. */
+  ngOnInit(): void {
+    this.timeoutWatcher.start();
+  }
 
   /** Switches between the light and dark themes. */
   protected toggleTheme(): void {

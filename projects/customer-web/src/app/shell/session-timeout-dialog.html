@@ -1,0 +1,15 @@
+<ab-dialog size="sm" [heading]="heading" [description]="description" [showClose]="false">
+  <p i18n="@@sessionTimeout.countdown">
+    You will be signed out in
+    <strong class="al-mono" data-test="seconds-left">{{ idle.secondsLeft() }}</strong>
+    seconds.
+  </p>
+  <ab-dialog-footer>
+    <button ab-button type="button" variant="secondary" (click)="ref.close('sign-out')">
+      <ng-container i18n="@@sessionTimeout.signOut">Sign out</ng-container>
+    </button>
+    <button ab-button type="button" cdkFocusInitial (click)="ref.close('stay')">
+      <ng-container i18n="@@sessionTimeout.stay">Stay signed in</ng-container>
+    </button>
+  </ab-dialog-footer>
+</ab-dialog>
