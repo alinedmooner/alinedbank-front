@@ -1,0 +1,36 @@
+<header class="ab-page-head">
+  <h1 i18n="@@accounts.title">Accounts</h1>
+  @for (total of store.totals(); track total.currency) {
+    <p class="ab-accounts__total">
+      <span i18n="@@accounts.totalAvailable">Total available</span>
+      <strong class="al-mono" data-test="total">{{ total.available | money }}</strong>
+    </p>
+  }
+</header>
+
+@switch (store.status()) {
+  @case ('error') {
+    <div class="al-panel ab-accounts__state" role="alert">
+      <p>{{ store.error()?.title ?? fallbackError }}</p>
+      <button ab-button type="button" variant="secondary" data-test="retry" (click)="retry()">
+        <ng-container i18n="@@common.retry">Try again</ng-container>
+      </button>
+    </div>
+  }
+  @case ('loaded') {
+    @if (store.accounts().length === 0) {
+      <p class="ab-accounts__state" data-test="empty" i18n="@@accounts.empty">
+        You have no accounts yet.
+      </p>
+    } @else {
+      <ul class="ab-accounts__grid">
+        @for (account of store.accounts(); track account.id) {
+          <li><ab-account-card [account]="account" /></li>
+        }
+      </ul>
+    }
+  }
+  @default {
+    <div class="ab-accounts__state"><svg ab-loader [size]="40"></svg></div>
+  }
+}

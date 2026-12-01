@@ -1,0 +1,19 @@
+<a
+  ab-card
+  [routerLink]="['/accounts', account().id]"
+  [eyebrow]="eyebrow()"
+  [heading]="account().name"
+  [meta]="masked()"
+  [arrow]="true"
+>
+  @if (blocked()) {
+    <ab-badge tone="danger" i18n="@@accounts.status.blocked" [dot]="true">Blocked</ab-badge>
+  }
+  <p class="ab-account-card__available al-mono" data-test="available">
+    {{ account().availableBalance | money }}
+  </p>
+  <p class="ab-account-card__ledger" data-test="ledger">
+    <span i18n="@@accounts.balance.ledgerShort">Balance</span>
+    <span class="al-mono">{{ account().ledgerBalance | money }}</span>
+  </p>
+</a>

@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+.ab-account-card__available {
+  font: var(--type-h3);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-snug);
+  margin-top: var(--space-4);
+}
+
+.ab-account-card__ledger {
+  color: var(--text-secondary);
+  display: flex;
+  font: var(--type-body-sm);
+  gap: var(--space-2);
+}
