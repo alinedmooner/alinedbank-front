@@ -1,6 +1,6 @@
 import { setupServer } from 'msw/node';
 import { mockSession } from './mock-state';
-import { paymentsHandlers } from './payments-handlers';
+import { paymentsHandlers, resetMockPayments } from './payments-handlers';
 import { SCENARIO_STORAGE_KEY } from './scenario';
 
 const server = setupServer(...paymentsHandlers);
@@ -39,6 +39,7 @@ describe('payments mock handlers', () => {
   afterEach(() => {
     vi.useRealTimers();
     mockSession.signOut();
+    resetMockPayments();
     sessionStorage.removeItem(SCENARIO_STORAGE_KEY);
   });
   afterAll(() => server.close());

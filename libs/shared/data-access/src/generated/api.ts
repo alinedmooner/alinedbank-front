@@ -622,7 +622,9 @@ export interface components {
             method: components["schemas"]["AuthorisationMethod"];
             otp?: string | null;
             /** @description PublicKeyCredential JSON (`toJSON()`) from `navigator.credentials.get`. */
-            passkeyAssertion?: Record<string, never> | null;
+            passkeyAssertion?: {
+                [key: string]: unknown;
+            } | null;
         };
         Payment: {
             id: string;

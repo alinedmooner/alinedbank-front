@@ -65,12 +65,8 @@ describe('payment adapters', () => {
   });
 
   it('maps a settled payment without authorisation', () => {
-    const payment = toPayment({
-      ...PAYMENT,
-      status: 'SETTLED',
-      authorisation: null,
-      fee: undefined,
-    });
+    const { fee: _fee, ...withoutFee } = PAYMENT;
+    const payment = toPayment({ ...withoutFee, status: 'SETTLED', authorisation: null });
 
     expect(payment.status).toBe('settled');
     expect(payment.authorisation).toBeNull();

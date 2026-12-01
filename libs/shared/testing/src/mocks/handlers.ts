@@ -1,6 +1,7 @@
 import type { RequestHandler } from 'msw';
 import { accountsHandlers } from './accounts-handlers';
 import { onboardingHandlers } from './onboarding-handlers';
+import { paymentsHandlers } from './payments-handlers';
 import { sessionHandlers } from './session-handlers';
 
 /**
@@ -11,4 +12,5 @@ export const handlers: RequestHandler[] = [
   ...sessionHandlers,
   ...onboardingHandlers,
   ...accountsHandlers,
+  ...paymentsHandlers,
 ];

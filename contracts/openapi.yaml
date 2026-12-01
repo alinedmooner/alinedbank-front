@@ -1013,6 +1013,7 @@ components:
           pattern: '^\d{6}$'
         passkeyAssertion:
           type: [object, 'null']
+          additionalProperties: true
           description: PublicKeyCredential JSON (`toJSON()`) from `navigator.credentials.get`.
     Payment:
       type: object
