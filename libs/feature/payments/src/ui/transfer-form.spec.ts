@@ -77,6 +77,21 @@ describe('TransferForm', () => {
     });
   });
 
+  it('preselects the payee the customer came for', async () => {
+    const { fixture, submit, type, reviewed } = await render();
+    fixture.componentRef.setInput('beneficiaries', [
+      LUCIA,
+      { ...LUCIA, id: 'ben_carlos', name: 'Carlos Pérez' },
+    ]);
+    fixture.componentRef.setInput('preselectedBeneficiaryId', 'ben_carlos');
+    await fixture.whenStable();
+
+    await type('Amount', '5');
+    await submit();
+
+    expect(reviewed[0]?.draft.beneficiaryId).toBe('ben_carlos');
+  });
+
   it('validates a new payee with the market rules and can save it', async () => {
     const { choose, type, submit, error, reviewed, root, fixture } = await render();
     await choose('new');
