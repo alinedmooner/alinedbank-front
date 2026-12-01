@@ -1,10 +1,13 @@
 import type { Routes } from '@angular/router';
 import { authGuard } from '@ab/shared/auth';
+import { provideIcons } from '@ab/shared/ui';
+import { LogOut, Moon, Sun } from 'lucide';
 
 /**
  * Top-level routes of the customer banking application.
  *
- * Public pages are loaded lazily; everything else requires a session (`authGuard`).
+ * Public pages are loaded lazily on their own; everything else requires a session
+ * (`authGuard`) and renders inside the application shell.
  */
 export const routes: Routes = [
   {
@@ -15,8 +18,15 @@ export const routes: Routes = [
   {
     path: '',
     canMatch: [authGuard],
-    title: $localize`:@@route.home:Home · AlinedBank`,
-    loadComponent: () => import('./pages/home/home-page').then((m) => m.HomePage),
+    providers: [provideIcons({ LogOut, Moon, Sun })],
+    loadComponent: () => import('./shell/app-shell').then((m) => m.AppShell),
+    children: [
+      {
+        path: '',
+        title: $localize`:@@route.home:Home · AlinedBank`,
+        loadComponent: () => import('./pages/home/home-page').then((m) => m.HomePage),
+      },
+    ],
   },
   { path: '**', redirectTo: '' },
 ];

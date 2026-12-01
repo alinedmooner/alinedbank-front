@@ -20,6 +20,12 @@ async function render(url: string) {
 }
 
 describe('SignInPage', () => {
+  it('renders its content in the main landmark the skip link targets', async () => {
+    const { root } = await render('/sign-in');
+
+    expect(root.querySelector('main#main')?.getAttribute('tabindex')).toBe('-1');
+  });
+
   it('has one heading and one primary action', async () => {
     const { root } = await render('/sign-in');
 

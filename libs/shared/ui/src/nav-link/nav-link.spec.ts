@@ -8,6 +8,7 @@ import { NavLink } from './nav-link';
   imports: [RouterLink, NavLink],
   template: `
     <nav>
+      <a ab-nav-link routerLink="/" [routerLinkActiveOptions]="{ exact: true }">Home</a>
       <a ab-nav-link routerLink="/accounts">Accounts</a>
       <a ab-nav-link routerLink="/payments">Payments</a>
     </nav>
@@ -32,11 +33,12 @@ describe('NavLink', () => {
     const harness = await RouterTestingHarness.create('/accounts');
     const fixture = TestBed.createComponent(Menu);
     await fixture.whenStable();
-    const [accounts, payments] = [
+    const [home, accounts, payments] = [
       ...(fixture.nativeElement as HTMLElement).querySelectorAll('a'),
     ] as HTMLAnchorElement[];
 
     expect(accounts?.classList).toContain('al-navlink');
+    expect(home?.getAttribute('aria-current')).toBeNull();
     expect(accounts?.getAttribute('aria-current')).toBe('page');
     expect(payments?.getAttribute('aria-current')).toBeNull();
 
