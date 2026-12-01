@@ -18,6 +18,7 @@ export * from './icon/icon-registry';
 export * from './loader/loader';
 export * from './logo/logo';
 export * from './logo/logo-mark';
+export * from './money/money-pipe';
 export * from './nav-link/nav-link';
 export * from './section/section-header';
 export * from './tabs/tabs';
