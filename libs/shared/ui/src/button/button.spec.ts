@@ -61,7 +61,7 @@ describe('Button', () => {
   it('applies the primary medium design system classes by default', async () => {
     const { button } = await render();
 
-    expect([...button.classList]).toEqual(['al-btn', 'al-btn--primary']);
+    expect([...button.classList].toSorted()).toEqual(['al-btn', 'al-btn--primary']);
     expect(button.querySelector('.al-btn__label')?.textContent?.trim()).toBe('Send money');
   });
 

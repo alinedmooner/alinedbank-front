@@ -43,7 +43,7 @@ describe('IconButton', () => {
   it('defaults to a ghost square button with an 18px icon and type button', async () => {
     const { button } = await render();
 
-    expect([...button.classList]).toEqual(['al-btn', 'al-btn--icon', 'al-btn--ghost']);
+    expect([...button.classList].toSorted()).toEqual(['al-btn', 'al-btn--ghost', 'al-btn--icon']);
     expect(button.type).toBe('button');
     const icon = button.querySelector('svg') as SVGElement;
     expect(icon.getAttribute('data-icon')).toBe('x');
