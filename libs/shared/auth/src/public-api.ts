@@ -4,6 +4,7 @@
  */
 export * from './auth-flow';
 export * from './auth-guard';
+export * from './customer-status-guards';
 export * from './idle-timeout';
 export * from './return-url';
 export * from './session';

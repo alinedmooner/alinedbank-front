@@ -6,12 +6,17 @@ import { AuthFlow } from './auth-flow';
 import { SessionStore } from './session-store';
 
 const SESSION = {
-  customer: { id: 'cus_1', displayName: 'Ana', market: 'ES', locale: 'es-ES' },
+  customer: { id: 'cus_1', displayName: 'Ana', market: 'ES', status: 'ACTIVE', locale: 'es-ES' },
   idleTimeoutSeconds: 300,
 };
 
 class FakeAuthFlow extends AuthFlow {
   readonly started: string[] = [];
+  registered = 0;
+  override register(): Promise<void> {
+    this.registered++;
+    return Promise.resolve();
+  }
   signedOut = 0;
   override start(returnUrl: string): Promise<void> {
     this.started.push(returnUrl);
@@ -96,6 +101,23 @@ describe('SessionStore', () => {
 
     expect(flow.started).toEqual(['/']);
     expect(navigate).toHaveBeenCalledWith('/');
+  });
+
+  it('registers through the flow, then opens onboarding once signed in', async () => {
+    const { store, backend, router, flow } = setup();
+    const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+
+    const registering = store.register();
+    await Promise.resolve();
+    backend.expectOne('/api/v1/session').flush({
+      ...SESSION,
+      customer: { ...SESSION.customer, status: 'PENDING_KYC' },
+    });
+    await registering;
+
+    expect(flow.registered).toBe(1);
+    expect(store.session()?.status).toBe('pending-kyc');
+    expect(navigate).toHaveBeenCalledWith('/onboarding');
   });
 
   it('signs out through the flow and records why the session ended', async () => {

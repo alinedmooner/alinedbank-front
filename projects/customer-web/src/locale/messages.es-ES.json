@@ -71,6 +71,8 @@
     "dashboard.allAccounts": "Todas las cuentas",
     "dashboard.activity.label": "Actividad",
     "dashboard.activity.title": "Actividad reciente",
-    "dashboard.seeAll": "Ver todos los movimientos"
+    "dashboard.seeAll": "Ver todos los movimientos",
+    "signIn.notice.closed": "Tu relación con AlinedBank ha finalizado. Contacta con nosotros si crees que es un error.",
+    "signIn.register": "Abrir una cuenta"
   }
 }

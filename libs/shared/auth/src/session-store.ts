@@ -91,6 +91,19 @@ export const SessionStore = signalStore(
       },
 
       /**
+       * Registers a new customer, then opens onboarding once they are signed in.
+       *
+       * @returns Resolves once registered (immediately unloading the page for the BFF flow).
+       */
+      async register(): Promise<void> {
+        await flow.register();
+        await load();
+        if (store.status() === 'authenticated') {
+          await router.navigateByUrl('/onboarding');
+        }
+      },
+
+      /**
        * Signs the customer out on the server and forgets the session.
        *
        * @returns Resolves once signed out.

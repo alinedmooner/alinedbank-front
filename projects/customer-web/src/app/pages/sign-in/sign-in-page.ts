@@ -7,6 +7,7 @@ import { map } from 'rxjs';
 
 /** Notice shown for each reason a session ended. */
 const NOTICES: Readonly<Record<string, string>> = {
+  closed: $localize`:@@signIn.notice.closed:Your relationship with AlinedBank has ended. Contact us if you think this is a mistake.`,
   expired: $localize`:@@signIn.notice.expired:Your session ended. Sign in again to continue.`,
   idle: $localize`:@@signIn.notice.idle:We signed you out after a period of inactivity.`,
   'signed-out': $localize`:@@signIn.notice.signedOut:You have signed out.`,
@@ -39,6 +40,12 @@ export class SignInPage {
 
   /** Whether the sign-in flow is running. */
   protected busy = false;
+
+  /** Starts registration of a new customer. */
+  protected register(): void {
+    this.busy = true;
+    void this.session.register();
+  }
 
   /** Starts signing in and returns to the requested page afterwards. */
   protected signIn(): void {

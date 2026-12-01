@@ -7,6 +7,7 @@ import { SignInPage } from './sign-in-page';
 async function render(url: string) {
   const store = {
     signIn: vi.fn<(returnUrl: string | null) => Promise<void>>(() => Promise.resolve()),
+    register: vi.fn<() => Promise<void>>(() => Promise.resolve()),
   };
   TestBed.configureTestingModule({
     providers: [
@@ -42,7 +43,20 @@ describe('SignInPage', () => {
     expect(store.signIn).toHaveBeenCalledWith('/accounts');
   });
 
+  it('offers to open an account', async () => {
+    const { root, store } = await render('/sign-in');
+    const open = root.querySelector('[data-test="register"]') as HTMLButtonElement;
+
+    expect(open.textContent?.trim()).toBe('Open an account');
+    open.click();
+    expect(store.register).toHaveBeenCalledOnce();
+  });
+
   it.each([
+    [
+      'closed',
+      'Your relationship with AlinedBank has ended. Contact us if you think this is a mistake.',
+    ],
     ['expired', 'Your session ended. Sign in again to continue.'],
     ['idle', 'We signed you out after a period of inactivity.'],
     ['signed-out', 'You have signed out.'],

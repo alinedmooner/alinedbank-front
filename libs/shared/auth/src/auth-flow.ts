@@ -9,12 +9,18 @@ export interface AuthEndpoints {
   readonly loginUrl: string;
   /** Endpoint that ends the session (POST, with the XSRF header). */
   readonly logoutUrl: string;
+  /** Page that starts registration at the identity provider (OIDC `prompt=create`). */
+  readonly registerUrl: string;
 }
 
 /** Spring Security defaults for an `oauth2Login` BFF with a `keycloak` registration. */
 export const AUTH_ENDPOINTS = new InjectionToken<AuthEndpoints>('AUTH_ENDPOINTS', {
   providedIn: 'root',
-  factory: () => ({ loginUrl: '/oauth2/authorization/keycloak', logoutUrl: '/logout' }),
+  factory: () => ({
+    loginUrl: '/oauth2/authorization/keycloak',
+    logoutUrl: '/logout',
+    registerUrl: '/oauth2/authorization/keycloak?prompt=create',
+  }),
 });
 
 /** Session storage key holding the page to open after the BFF redirects back. */
@@ -36,6 +42,14 @@ export abstract class AuthFlow {
    * when the page navigates away.
    */
   abstract start(returnUrl: string): Promise<void>;
+
+  /**
+   * Starts registration of a new customer, who comes back signed in.
+   *
+   * @returns Resolves when registered without leaving the page; never resolves when the page
+   * navigates away.
+   */
+  abstract register(): Promise<void>;
 
   /**
    * Ends the session on the server.
@@ -70,6 +84,16 @@ export class BffAuthFlow extends AuthFlow {
     const view = this.document.defaultView;
     view?.sessionStorage.setItem(PENDING_RETURN_URL_KEY, returnUrl);
     view?.location.assign(this.endpoints.loginUrl);
+    return new Promise<void>(() => undefined);
+  }
+
+  /**
+   * Navigates to the identity provider's registration page through the BFF.
+   *
+   * @returns A promise that never resolves: the page is unloading.
+   */
+  override register(): Promise<void> {
+    this.document.defaultView?.location.assign(this.endpoints.registerUrl);
     return new Promise<void>(() => undefined);
   }
 
