@@ -123,9 +123,9 @@ describe('DashboardPage', () => {
 
     expect(api.transactions).toHaveBeenCalledWith('acc_1', { limit: 5 });
     expect(root.querySelectorAll('ab-transaction-row')).toHaveLength(5);
-    expect(root.querySelector('a[href="/accounts/acc_1"]')?.textContent?.trim()).toBe(
-      'See all transactions',
-    );
+    expect(
+      root.querySelector('ab-section-action a[href="/accounts/acc_1"]')?.textContent?.trim(),
+    ).toBe('See all transactions');
   });
 
   it('says when there are no accounts', async () => {
