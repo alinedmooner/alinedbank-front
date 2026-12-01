@@ -26,6 +26,10 @@ export const routes: Routes = [
         title: $localize`:@@route.home:Home · AlinedBank`,
         loadComponent: () => import('./pages/home/home-page').then((m) => m.HomePage),
       },
+      {
+        path: 'accounts',
+        loadChildren: () => import('@ab/feature/accounts').then((m) => m.ACCOUNTS_ROUTES),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

@@ -5,7 +5,11 @@
     </a>
     <nav class="ab-shell__nav" aria-label="Main" i18n-aria-label="@@shell.nav.label">
       @for (item of navItems; track item.path) {
-        <a ab-nav-link [routerLink]="item.path" [routerLinkActiveOptions]="{ exact: true }">
+        <a
+          ab-nav-link
+          [routerLink]="item.path"
+          [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+        >
           {{ item.label }}
         </a>
       }
@@ -28,7 +32,7 @@
         data-test="sign-out"
         (click)="signOut()"
       >
-        <ng-container i18n="@@shell.signOut">Sign out</ng-container>
+        <span class="ab-shell__collapsible" i18n="@@shell.signOut">Sign out</span>
       </button>
     </div>
   </div>

@@ -1,0 +1,81 @@
+@if (account.isLoading()) {
+  <svg ab-loader [size]="40"></svg>
+} @else if (notFound()) {
+  <h1 i18n="@@accounts.notFound.title">Account not found</h1>
+  <p class="ab-detail__lead" i18n="@@accounts.notFound.body">
+    It may have been closed, or the link is wrong.
+  </p>
+  <a ab-button variant="link" icon="arrow-left" routerLink="/accounts">
+    <ng-container i18n="@@accounts.back">Back to accounts</ng-container>
+  </a>
+} @else if (account.error()) {
+  <div class="al-panel ab-detail__state" role="alert">
+    <p i18n="@@accounts.detail.error">We could not load this account.</p>
+    <button ab-button type="button" variant="secondary" (click)="account.reload()">
+      <ng-container i18n="@@common.retry">Try again</ng-container>
+    </button>
+  </div>
+} @else if (account.value(); as detail) {
+  <header class="ab-detail__head">
+    <a ab-button variant="link" size="sm" icon="arrow-left" routerLink="/accounts">
+      <ng-container i18n="@@accounts.back">Back to accounts</ng-container>
+    </a>
+    <span class="al-eyebrow">{{ eyebrow() }}</span>
+    <h1>{{ detail.name }}</h1>
+  </header>
+
+  <section class="ab-detail__balances" aria-labelledby="balances-title">
+    <h2 id="balances-title" class="al-visually-hidden" i18n="@@accounts.balances">Balances</h2>
+    <div>
+      <p class="ab-detail__label" i18n="@@accounts.balance.available">Available</p>
+      <p class="ab-detail__available al-mono" data-test="available">
+        {{ detail.availableBalance | money }}
+      </p>
+    </div>
+    <div>
+      <p class="ab-detail__label" i18n="@@accounts.balance.ledger">Ledger balance</p>
+      <p class="ab-detail__ledger al-mono" data-test="ledger">{{ detail.ledgerBalance | money }}</p>
+    </div>
+  </section>
+
+  <section class="al-panel ab-detail__panel" aria-labelledby="number-title">
+    <h2 id="number-title" class="ab-detail__label">{{ identifierName() }}</h2>
+    <div class="ab-detail__number">
+      <span class="al-mono al-token" data-test="identifier">{{ detail.identifier.display }}</span>
+      <ab-tooltip [text]="copyLabel()">
+        <button
+          ab-icon-button
+          type="button"
+          icon="copy"
+          data-test="copy"
+          [label]="copyLabel()"
+          (click)="copyIdentifier()"
+        ></button>
+      </ab-tooltip>
+    </div>
+  </section>
+
+  <section class="ab-detail__details" aria-labelledby="details-title">
+    <h2 id="details-title" class="ab-detail__section-title" i18n="@@accounts.details">Details</h2>
+    <dl class="ab-detail__list">
+      <div>
+        <dt i18n="@@accounts.details.product">Product</dt>
+        <dd>{{ detail.productName }}</dd>
+      </div>
+      <div>
+        <dt i18n="@@accounts.details.openedOn">Opened on</dt>
+        <dd>{{ detail.openedOn | date: 'longDate' }}</dd>
+      </div>
+      <div>
+        <dt i18n="@@accounts.details.currency">Currency</dt>
+        <dd>{{ detail.currency }}</dd>
+      </div>
+      @if (detail.overdraftLimit; as overdraft) {
+        <div>
+          <dt i18n="@@accounts.details.overdraft">Authorised overdraft</dt>
+          <dd class="al-mono">{{ overdraft | money }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+}

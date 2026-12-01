@@ -63,4 +63,14 @@
     flex-basis: 100%;
     order: 3;
   }
+
+  /* Text that collapses to its icon on narrow screens; it stays the accessible name. */
+  .ab-shell__collapsible {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
 }

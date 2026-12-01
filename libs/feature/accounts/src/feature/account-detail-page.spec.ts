@@ -37,6 +37,14 @@ describe('AccountDetailPage', () => {
     expect(root.querySelector('h1')?.textContent?.trim()).toBe('Everyday');
   });
 
+  it('links back to the account list', async () => {
+    const { root } = await render();
+
+    expect(root.querySelector('header a[href="/accounts"]')?.textContent?.trim()).toBe(
+      'Back to accounts',
+    );
+  });
+
   it('shows both balances', async () => {
     const { root } = await render();
 
