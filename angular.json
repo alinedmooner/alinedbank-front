@@ -24,7 +24,10 @@
                 "input": "projects/customer-web/public"
               }
             ],
-            "styles": ["projects/customer-web/src/styles.css"],
+            "styles": [
+              "libs/shared/ui/styles/alined-labs/alined-labs.css",
+              "projects/customer-web/src/styles.css"
+            ],
             "polyfills": ["@angular/localize/init"]
           },
           "configurations": {
@@ -65,6 +68,21 @@
         },
         "test": {
           "builder": "@angular/build:unit-test"
+        }
+      }
+    },
+    "libs": {
+      "projectType": "library",
+      "root": "libs",
+      "sourceRoot": "libs",
+      "prefix": "ab",
+      "architect": {
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "customer-web:build:development",
+            "tsConfig": "libs/tsconfig.spec.json"
+          }
         }
       }
     }
