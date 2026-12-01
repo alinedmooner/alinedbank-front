@@ -123,6 +123,129 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/beneficiaries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List saved beneficiaries */
+        get: operations["listBeneficiaries"];
+        put?: never;
+        /** Save a beneficiary */
+        post: operations["createBeneficiary"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/beneficiaries/{beneficiaryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                beneficiaryId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a beneficiary */
+        delete: operations["deleteBeneficiary"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payee-verifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a payee name against an account (Verification of Payee)
+         * @description EU Instant Payments Regulation: before a SEPA transfer the payer is told whether the
+         *     name matches the IBAN holder. The result never blocks the payment; the customer decides.
+         *     Markets without the scheme answer `NOT_POSSIBLE`.
+         */
+        post: operations["verifyPayee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create an outgoing transfer
+         * @description Validates the order, screens it and reserves the funds (a hold), then waits for strong
+         *     customer authentication (`PENDING_AUTHORISATION`). Requires `Idempotency-Key`: a repeat
+         *     returns the payment created the first time.
+         */
+        post: operations["createPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/{paymentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentId: components["parameters"]["PaymentId"];
+            };
+            cookie?: never;
+        };
+        /** Read a payment and its status */
+        get: operations["getPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/{paymentId}/authorisation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentId: components["parameters"]["PaymentId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Authorise a payment (strong customer authentication)
+         * @description Verifies the one-time code or the passkey assertion bound to this payment's amount and
+         *     payee. Success moves the payment on to submission; three failed codes cancel it.
+         */
+        post: operations["authorisePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/accounts": {
         parameters: {
             query?: never;
@@ -420,6 +543,111 @@ export interface components {
             items: components["schemas"]["Transaction"][];
             page: components["schemas"]["PageInfo"];
         };
+        Beneficiary: {
+            id: string;
+            name: string;
+            identifier: components["schemas"]["AccountIdentifier"];
+            /** @description Holder name confirmed by verification of payee when it was saved. */
+            verifiedName?: string | null;
+        };
+        BeneficiaryInput: {
+            name: string;
+            identifier: components["schemas"]["AccountIdentifier"];
+        };
+        BeneficiaryList: {
+            items: components["schemas"]["Beneficiary"][];
+        };
+        PayeeVerificationInput: {
+            identifier: components["schemas"]["AccountIdentifier"];
+            name: string;
+        };
+        PayeeVerification: {
+            /**
+             * @description `CLOSE_MATCH` comes with the holder's actual name in `matchedName`. `NOT_POSSIBLE`:
+             *     the payee's bank did not answer, or the market has no scheme.
+             * @enum {string}
+             */
+            result: "MATCH" | "CLOSE_MATCH" | "NO_MATCH" | "NOT_POSSIBLE";
+            matchedName?: string | null;
+        };
+        PaymentInput: {
+            debtorAccountId: string;
+            creditor: {
+                name: string;
+                identifier: components["schemas"]["AccountIdentifier"];
+            };
+            /** @description Saved beneficiary used, if any. */
+            beneficiaryId?: string | null;
+            amount: components["schemas"]["Money"];
+            /**
+             * @description Rail chosen from the market's list (`sepa-instant`, `sepa-credit-transfer`, `spei`). Transfers to another AlinedBank customer settle internally whatever rail is chosen.
+             * @example sepa-instant
+             */
+            rail: string;
+            /** @description Concept shown to the payee (ISO 20022 unstructured remittance). */
+            remittanceInformation?: string | null;
+            /**
+             * @description Verification result the customer saw before confirming.
+             * @enum {string|null}
+             */
+            payeeVerification?: "MATCH" | "CLOSE_MATCH" | "NO_MATCH" | "NOT_POSSIBLE" | null;
+        };
+        /**
+         * @description `PENDING_AUTHORISATION`: funds reserved, waiting for SCA. `SUBMITTED`: sent to the rail.
+         *     `SETTLED`: final. `REJECTED`, `RETURNED`, `CANCELLED`: final, funds released or refunded.
+         * @enum {string}
+         */
+        PaymentStatus: "CREATED" | "PENDING_AUTHORISATION" | "VALIDATED" | "SCREENED" | "RESERVED" | "SUBMITTED" | "SETTLED" | "REJECTED" | "RETURNED" | "CANCELLED";
+        /** @enum {string} */
+        AuthorisationMethod: "OTP" | "PASSKEY";
+        /** @description Strong customer authentication challenge for one payment. */
+        Authorisation: {
+            id: string;
+            methods: components["schemas"]["AuthorisationMethod"][];
+            amount: components["schemas"]["Money"];
+            /** @description Dynamic linking — the code or passkey confirms exactly this amount and payee. */
+            payeeName: string;
+            /**
+             * @description Masked phone the one-time code was sent to.
+             * @example •••• 4321
+             */
+            otpDestination?: string | null;
+            /** @description Base64url WebAuthn challenge derived from the payment's amount and payee. */
+            passkeyChallenge?: string | null;
+            attemptsLeft?: number;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        AuthorisationInput: {
+            method: components["schemas"]["AuthorisationMethod"];
+            otp?: string | null;
+            /** @description PublicKeyCredential JSON (`toJSON()`) from `navigator.credentials.get`. */
+            passkeyAssertion?: Record<string, never> | null;
+        };
+        Payment: {
+            id: string;
+            status: components["schemas"]["PaymentStatus"];
+            debtorAccountId: string;
+            creditor: {
+                name: string;
+                identifier: components["schemas"]["AccountIdentifier"];
+            };
+            amount: components["schemas"]["Money"];
+            fee?: components["schemas"]["Money"];
+            rail: string;
+            /** @description Whether the payee is another AlinedBank customer (settles at once). */
+            internal?: boolean;
+            remittanceInformation?: string | null;
+            /** @description ISO 20022 end-to-end identification. */
+            endToEndId?: string | null;
+            authorisation?: components["schemas"]["Authorisation"] | null;
+            /** @description End-user text when rejected or returned. */
+            rejectionReason?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            settledAt?: string | null;
+        };
         /** @description Cursor pagination state returned with every list. */
         PageInfo: {
             /** @description Cursor for the next page, `null` on the last page. */
@@ -553,6 +781,7 @@ export interface components {
         Cursor: string;
         /** @description Opaque account identifier. Accounts of other customers answer 404. */
         AccountId: string;
+        PaymentId: string;
         /** @description Maximum number of items to return. */
         Limit: number;
     };
@@ -725,6 +954,229 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    listBeneficiaries: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description W3C Trace Context header (`00-<trace-id>-<span-id>-01`) generated per request. */
+                traceparent: components["parameters"]["Traceparent"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The customer's beneficiaries, by name. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeneficiaryList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    createBeneficiary: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description W3C Trace Context header (`00-<trace-id>-<span-id>-01`) generated per request. */
+                traceparent: components["parameters"]["Traceparent"];
+                /** @description Echo of the `XSRF-TOKEN` cookie, required on POST, PUT, PATCH and DELETE. */
+                "X-XSRF-TOKEN": components["parameters"]["XsrfToken"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BeneficiaryInput"];
+            };
+        };
+        responses: {
+            /** @description The saved beneficiary. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Beneficiary"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+        };
+    };
+    deleteBeneficiary: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description W3C Trace Context header (`00-<trace-id>-<span-id>-01`) generated per request. */
+                traceparent: components["parameters"]["Traceparent"];
+                /** @description Echo of the `XSRF-TOKEN` cookie, required on POST, PUT, PATCH and DELETE. */
+                "X-XSRF-TOKEN": components["parameters"]["XsrfToken"];
+            };
+            path: {
+                beneficiaryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    verifyPayee: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description W3C Trace Context header (`00-<trace-id>-<span-id>-01`) generated per request. */
+                traceparent: components["parameters"]["Traceparent"];
+                /** @description Echo of the `XSRF-TOKEN` cookie, required on POST, PUT, PATCH and DELETE. */
+                "X-XSRF-TOKEN": components["parameters"]["XsrfToken"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayeeVerificationInput"];
+            };
+        };
+        responses: {
+            /** @description The verification result. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayeeVerification"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["UnprocessableContent"];
+        };
+    };
+    createPayment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description W3C Trace Context header (`00-<trace-id>-<span-id>-01`) generated per request. */
+                traceparent: components["parameters"]["Traceparent"];
+                /** @description Echo of the `XSRF-TOKEN` cookie, required on POST, PUT, PATCH and DELETE. */
+                "X-XSRF-TOKEN": components["parameters"]["XsrfToken"];
+                /**
+                 * @description UUID chosen by the client for one user intent (for example one transfer confirmation)
+                 *     and reused on every retry of it. The server stores the key with a hash of the request
+                 *     and replays the original response for repeats; the same key with a different payload
+                 *     is rejected with 409.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentInput"];
+            };
+        };
+        responses: {
+            /** @description The payment, waiting for authorisation. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+        };
+    };
+    getPayment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description W3C Trace Context header (`00-<trace-id>-<span-id>-01`) generated per request. */
+                traceparent: components["parameters"]["Traceparent"];
+            };
+            path: {
+                paymentId: components["parameters"]["PaymentId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The payment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    authorisePayment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description W3C Trace Context header (`00-<trace-id>-<span-id>-01`) generated per request. */
+                traceparent: components["parameters"]["Traceparent"];
+                /** @description Echo of the `XSRF-TOKEN` cookie, required on POST, PUT, PATCH and DELETE. */
+                "X-XSRF-TOKEN": components["parameters"]["XsrfToken"];
+                /**
+                 * @description UUID chosen by the client for one user intent (for example one transfer confirmation)
+                 *     and reused on every retry of it. The server stores the key with a hash of the request
+                 *     and replays the original response for repeats; the same key with a different payload
+                 *     is rejected with 409.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                paymentId: components["parameters"]["PaymentId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthorisationInput"];
+            };
+        };
+        responses: {
+            /** @description The payment after authorisation. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
         };
     };
     listAccounts: {
