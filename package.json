@@ -18,7 +18,8 @@
     "api:lint": "redocly lint contracts/openapi.yaml",
     "api:generate": "openapi-typescript contracts/openapi.yaml -o libs/shared/data-access/src/generated/api.ts",
     "api:check": "pnpm api:lint && pnpm api:generate && git diff --exit-code libs/shared/data-access/src/generated",
-    "start:bff": "ng serve customer-web --configuration bff"
+    "start:bff": "ng serve customer-web --configuration bff",
+    "test:tools": "node --test \"tools/**/*.test.ts\""
   },
   "private": true,
   "packageManager": "pnpm@12.9.1",
