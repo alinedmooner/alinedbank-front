@@ -1,4 +1,4 @@
-import { formatIban, isValidIban, normalizeIban } from '@ab/shared/util';
+import { formatIban, isValidIban, isValidSpanishTaxId, normalizeIban } from '@ab/shared/util';
 import type { MarketStrategy } from './market';
 
 /**
@@ -18,6 +18,8 @@ export const SPAIN: MarketStrategy = {
     normalize: normalizeIban,
     format: formatIban,
   },
+  taxId: { label: $localize`:@@market.es.taxId:DNI or NIE`, isValid: isValidSpanishTaxId },
+  regionLabel: $localize`:@@market.es.region:Province`,
   paymentRails: [
     {
       id: 'sepa-instant',

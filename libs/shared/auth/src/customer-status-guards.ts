@@ -6,13 +6,18 @@ import { SessionStore } from './session-store';
 /**
  * Lets customers whose relationship is `active` or `restricted` into the banking area; sends
  * customers who have not finished onboarding to `/onboarding`, and closed relationships to the
- * sign-in page. Use after `authGuard`, which loads the session.
+ * sign-in page. Loads the session itself if needed, because `canMatch` guards run concurrently
+ * with `authGuard`.
  *
  * @returns `true` or a redirect.
  */
-export const activeCustomerGuard: CanMatchFn = () => {
-  const status = inject(SessionStore).session()?.status;
+export const activeCustomerGuard: CanMatchFn = async () => {
+  const store = inject(SessionStore);
   const router = inject(Router);
+  if (store.status() === 'unknown') {
+    await store.load();
+  }
+  const status = store.session()?.status;
   if (status === undefined || status === 'active' || status === 'restricted') {
     return true;
   }
@@ -27,9 +32,12 @@ export const activeCustomerGuard: CanMatchFn = () => {
  *
  * @returns `true` or a redirect to `/`.
  */
-export const onboardingCustomerGuard: CanMatchFn = () => {
-  const status = inject(SessionStore).session()?.status;
-  return status === 'pending-kyc' || status === 'under-review'
-    ? true
-    : inject(Router).parseUrl('/');
+export const onboardingCustomerGuard: CanMatchFn = async () => {
+  const store = inject(SessionStore);
+  const router = inject(Router);
+  if (store.status() === 'unknown') {
+    await store.load();
+  }
+  const status = store.session()?.status;
+  return status === 'pending-kyc' || status === 'under-review' ? true : router.parseUrl('/');
 };

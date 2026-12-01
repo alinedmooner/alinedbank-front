@@ -4,3 +4,4 @@
 export * from './data-access/onboarding';
 export * from './data-access/onboarding-api';
 export * from './data-access/onboarding-store';
+export * from './onboarding.routes';

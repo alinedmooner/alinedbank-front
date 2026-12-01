@@ -3,17 +3,21 @@
     <a class="ab-shell__home" routerLink="/">
       <ab-logo [size]="24" />
     </a>
-    <nav class="ab-shell__nav" aria-label="Main" i18n-aria-label="@@shell.nav.label">
-      @for (item of navItems; track item.path) {
-        <a
-          ab-nav-link
-          [routerLink]="item.path"
-          [routerLinkActiveOptions]="{ exact: item.path === '/' }"
-        >
-          {{ item.label }}
-        </a>
-      }
-    </nav>
+    @if (!minimal()) {
+      <nav class="ab-shell__nav" aria-label="Main" i18n-aria-label="@@shell.nav.label">
+        @for (item of navItems; track item.path) {
+          <a
+            ab-nav-link
+            [routerLink]="item.path"
+            [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+          >
+            {{ item.label }}
+          </a>
+        }
+      </nav>
+    } @else {
+      <span class="ab-shell__spacer"></span>
+    }
     <div class="ab-shell__actions">
       <button
         ab-icon-button

@@ -52,10 +52,12 @@ export const OnboardingStore = signalStore(
       patchState(store, { busy: true, error: null });
       try {
         const onboarding = await request();
-        patchState(store, { onboarding, busy: false });
         if (onboarding.step === 'done') {
+          // Refresh the session first: the page leaves for the bank as soon as the step is
+          // `done`, and the route guards must already see the customer as active.
           await session.load();
         }
+        patchState(store, { onboarding, busy: false });
         return true;
       } catch (error: unknown) {
         patchState(store, {

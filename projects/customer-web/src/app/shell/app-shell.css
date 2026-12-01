@@ -34,6 +34,10 @@
   overflow-x: auto;
 }
 
+.ab-shell__spacer {
+  flex: 1;
+}
+
 .ab-shell__actions {
   align-items: center;
   display: flex;

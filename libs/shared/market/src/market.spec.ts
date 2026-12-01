@@ -25,6 +25,12 @@ describe('Spain', () => {
     );
   });
 
+  it('identifies people by DNI or NIE', () => {
+    expect(SPAIN.taxId.label).toBe('DNI or NIE');
+    expect(SPAIN.taxId.isValid('12345678Z')).toBe(true);
+    expect(SPAIN.taxId.isValid('GODE561231HDFRRN00')).toBe(false);
+  });
+
   it('pays through SEPA rails and verifies the payee', () => {
     expect(SPAIN.paymentRails.map((rail) => rail.id)).toEqual([
       'sepa-instant',
@@ -50,6 +56,12 @@ describe('Mexico', () => {
     expect(accountIdentifier.isValid('ES9121000418450200051332')).toBe(false);
     expect(accountIdentifier.format('032180000118359719')).toBe('032 180 00011835971 9');
     expect(accountIdentifier.normalize('032 180 00011835971 9')).toBe('032180000118359719');
+  });
+
+  it('identifies people by CURP', () => {
+    expect(MEXICO.taxId.label).toBe('CURP');
+    expect(MEXICO.taxId.isValid('GODE561231HDFRRN00')).toBe(true);
+    expect(MEXICO.taxId.isValid('12345678Z')).toBe(false);
   });
 
   it('pays through SPEI without payee verification', () => {

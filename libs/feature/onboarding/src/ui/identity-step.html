@@ -1,0 +1,30 @@
+<div class="ab-step">
+  <h2 class="ab-step__title" i18n="@@onboarding.identity.title">Verify your identity</h2>
+  @if (status() === 'in-progress') {
+    <div class="ab-step__status" role="status">
+      <svg ab-loader [size]="24"></svg>
+      <p i18n="@@onboarding.identity.checking">Checking your identity. This takes a few seconds.</p>
+    </div>
+  } @else {
+    <p class="ab-step__lead" i18n="@@onboarding.identity.lead">
+      By law we must confirm who you are. You will need your identity document and about two
+      minutes.
+    </p>
+    <ol class="ab-step__list">
+      <li i18n="@@onboarding.identity.document">Take a photo of both sides of your document.</li>
+      <li i18n="@@onboarding.identity.selfie">Take a short selfie so we can match it.</li>
+    </ol>
+    <div class="ab-step__actions">
+      <button
+        ab-button
+        type="button"
+        icon="arrow-right"
+        iconPosition="right"
+        [loading]="busy()"
+        (click)="start.emit()"
+      >
+        <ng-container i18n="@@onboarding.identity.start">Verify my identity</ng-container>
+      </button>
+    </div>
+  }
+</div>

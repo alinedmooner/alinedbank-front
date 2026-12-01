@@ -43,6 +43,19 @@ export interface AccountIdentifierRules {
   format(value: string): string;
 }
 
+/** How a market identifies people for know-your-customer checks. */
+export interface TaxIdRules {
+  /** Localized name of the identifier, used as field label ("DNI or NIE", "CURP"). */
+  readonly label: string;
+  /**
+   * Whether a typed value is a valid identifier.
+   *
+   * @param value - Value as typed.
+   * @returns `true` when valid.
+   */
+  isValid(value: string): boolean;
+}
+
 /** A payment rail available in a market, as offered to the user when sending money. */
 export interface PaymentRail {
   /** Stable identifier shared with the API, e.g. `sepa-instant`, `spei`. */
@@ -72,6 +85,10 @@ export interface MarketStrategy {
   readonly defaultLocale: string;
   /** Domestic account number rules. */
   readonly accountIdentifier: AccountIdentifierRules;
+  /** Personal tax identifier rules. */
+  readonly taxId: TaxIdRules;
+  /** Localized label of the address region (province, state). */
+  readonly regionLabel: string;
   /** Rails for outgoing transfers, preferred first. */
   readonly paymentRails: readonly PaymentRail[];
   /** Whether outgoing transfers check the payee name against the account (EU Verification of Payee). */

@@ -121,6 +121,21 @@ describe('OnboardingStore', () => {
     expect(session.load).toHaveBeenCalled();
   });
 
+  it('refreshes the session before announcing that onboarding is done', async () => {
+    const { store, api, session } = setup();
+    const stepWhenSessionLoaded: (string | null)[] = [];
+    session.load.mockImplementation(() => {
+      stepWhenSessionLoaded.push(store.step());
+      return Promise.resolve();
+    });
+    api.get.mockResolvedValueOnce({ ...BASE, status: 'active', step: 'done' });
+
+    await store.load();
+
+    expect(stepWhenSessionLoaded).toEqual([null]);
+    expect(store.step()).toBe('done');
+  });
+
   it('forgets everything when the session ends', async () => {
     const { store, status } = setup();
     await store.load();

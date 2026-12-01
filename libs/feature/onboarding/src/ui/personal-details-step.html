@@ -1,0 +1,105 @@
+<form class="ab-step" novalidate (submit)="onSubmit($event)">
+  <h2 class="ab-step__title" i18n="@@onboarding.details.title">Tell us about you</h2>
+  <p class="ab-step__lead" i18n="@@onboarding.details.lead">
+    Use the details exactly as they appear on your identity document.
+  </p>
+  @if (generalError(); as message) {
+    <p class="ab-step__error" role="alert">{{ message }}</p>
+  }
+  <div class="ab-step__grid">
+    <ab-field
+      label="First name"
+      i18n-label="@@onboarding.firstName"
+      [state]="details.firstName"
+      [error]="serverMessage('firstName')"
+    >
+      <input abControl autocomplete="given-name" [formField]="details.firstName" />
+    </ab-field>
+    <ab-field
+      label="Last names"
+      i18n-label="@@onboarding.lastName"
+      [state]="details.lastName"
+      [error]="serverMessage('lastName')"
+    >
+      <input abControl autocomplete="family-name" [formField]="details.lastName" />
+    </ab-field>
+    <ab-field
+      label="Date of birth"
+      i18n-label="@@onboarding.dateOfBirth"
+      [state]="details.dateOfBirth"
+      [error]="serverMessage('dateOfBirth')"
+    >
+      <input abControl type="date" autocomplete="bday" [formField]="details.dateOfBirth" />
+    </ab-field>
+    <ab-field
+      label="Nationality"
+      i18n-label="@@onboarding.nationality"
+      [state]="details.nationality"
+    >
+      <select abControl [formField]="details.nationality">
+        @for (country of countries; track country.code) {
+          <option [value]="country.code">{{ country.name }}</option>
+        }
+      </select>
+    </ab-field>
+    <ab-field
+      class="ab-step__wide"
+      [label]="market.taxId.label"
+      [state]="details.taxId"
+      [error]="serverMessage('taxId')"
+    >
+      <input abControl autocapitalize="characters" [formField]="details.taxId" />
+    </ab-field>
+  </div>
+  <h3 class="ab-step__subtitle" i18n="@@onboarding.address.title">Home address</h3>
+  <div class="ab-step__grid">
+    <ab-field
+      class="ab-step__wide"
+      label="Address"
+      i18n-label="@@onboarding.line1"
+      [state]="details.address.line1"
+      [error]="serverMessage('address.line1')"
+    >
+      <input abControl autocomplete="address-line1" [formField]="details.address.line1" />
+    </ab-field>
+    <ab-field
+      class="ab-step__wide"
+      label="Floor, door"
+      i18n-label="@@onboarding.line2"
+      [optional]="true"
+    >
+      <input abControl autocomplete="address-line2" [formField]="details.address.line2" />
+    </ab-field>
+    <ab-field
+      label="Postal code"
+      i18n-label="@@onboarding.postalCode"
+      [state]="details.address.postalCode"
+      [error]="serverMessage('address.postalCode')"
+    >
+      <input abControl autocomplete="postal-code" [formField]="details.address.postalCode" />
+    </ab-field>
+    <ab-field
+      label="City"
+      i18n-label="@@onboarding.city"
+      [state]="details.address.city"
+      [error]="serverMessage('address.city')"
+    >
+      <input abControl autocomplete="address-level2" [formField]="details.address.city" />
+    </ab-field>
+    <ab-field [label]="market.regionLabel" [optional]="true">
+      <input abControl autocomplete="address-level1" [formField]="details.address.region" />
+    </ab-field>
+    <ab-field label="Country" i18n-label="@@onboarding.country" [state]="details.address.country">
+      <select abControl autocomplete="country" [formField]="details.address.country">
+        @for (country of countries; track country.code) {
+          <option [value]="country.code">{{ country.name }}</option>
+        }
+      </select>
+    </ab-field>
+  </div>
+  <div class="ab-step__actions">
+    <button ab-button type="submit" icon="arrow-right" iconPosition="right" [loading]="busy()">
+      <ng-container i18n="@@onboarding.continue">Continue</ng-container>
+    </button>
+  </div>
+</form>
