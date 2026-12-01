@@ -1,0 +1,24 @@
+@if (hasIndex()) {
+  <div class="al-section__index">
+    @if (index(); as value) {
+      <b>{{ value }}</b>
+    }
+    @if (label(); as value) {
+      <span class="al-section__label">{{ value }}</span>
+    }
+  </div>
+}
+<div class="al-section__main">
+  @if (heading(); as text) {
+    @if (level() === 3) {
+      <h3 class="al-section__title" [id]="titleId">{{ text }}</h3>
+    } @else {
+      <h2 class="al-section__title" [id]="titleId">{{ text }}</h2>
+    }
+  }
+  @if (description(); as text) {
+    <p class="al-section__desc">{{ text }}</p>
+  }
+  <ng-content />
+</div>
+<ng-content select="ab-section-action" />
