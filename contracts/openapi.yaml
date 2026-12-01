@@ -29,6 +29,11 @@ tags:
     description: The signed-in customer's session, as established by the BFF.
   - name: Accounts
     description: The customer's accounts, balances and transaction history.
+  - name: Payments
+    description: |
+      Outgoing transfers, beneficiaries and verification of payee. Every payment needs strong
+      customer authentication with dynamic linking (PSD2): the challenge is bound to the amount
+      and the payee.
   - name: Onboarding
     description: |
       Know-your-customer onboarding of a newly registered customer. Registration itself happens
@@ -169,6 +174,187 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '409':
           $ref: '#/components/responses/Conflict'
+  /beneficiaries:
+    get:
+      tags: [Payments]
+      operationId: listBeneficiaries
+      summary: List saved beneficiaries
+      parameters:
+        - $ref: '#/components/parameters/Traceparent'
+      responses:
+        '200':
+          description: The customer's beneficiaries, by name.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BeneficiaryList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Payments]
+      operationId: createBeneficiary
+      summary: Save a beneficiary
+      parameters:
+        - $ref: '#/components/parameters/Traceparent'
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BeneficiaryInput'
+      responses:
+        '201':
+          description: The saved beneficiary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Beneficiary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+  /beneficiaries/{beneficiaryId}:
+    parameters:
+      - name: beneficiaryId
+        in: path
+        required: true
+        schema:
+          type: string
+    delete:
+      tags: [Payments]
+      operationId: deleteBeneficiary
+      summary: Delete a beneficiary
+      parameters:
+        - $ref: '#/components/parameters/Traceparent'
+        - $ref: '#/components/parameters/XsrfToken'
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /payee-verifications:
+    post:
+      tags: [Payments]
+      operationId: verifyPayee
+      summary: Check a payee name against an account (Verification of Payee)
+      description: |
+        EU Instant Payments Regulation: before a SEPA transfer the payer is told whether the
+        name matches the IBAN holder. The result never blocks the payment; the customer decides.
+        Markets without the scheme answer `NOT_POSSIBLE`.
+      parameters:
+        - $ref: '#/components/parameters/Traceparent'
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayeeVerificationInput'
+      responses:
+        '200':
+          description: The verification result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayeeVerification'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+  /payments:
+    post:
+      tags: [Payments]
+      operationId: createPayment
+      summary: Create an outgoing transfer
+      description: |
+        Validates the order, screens it and reserves the funds (a hold), then waits for strong
+        customer authentication (`PENDING_AUTHORISATION`). Requires `Idempotency-Key`: a repeat
+        returns the payment created the first time.
+      parameters:
+        - $ref: '#/components/parameters/Traceparent'
+        - $ref: '#/components/parameters/XsrfToken'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentInput'
+      responses:
+        '201':
+          description: The payment, waiting for authorisation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+  /payments/{paymentId}:
+    parameters:
+      - $ref: '#/components/parameters/PaymentId'
+    get:
+      tags: [Payments]
+      operationId: getPayment
+      summary: Read a payment and its status
+      parameters:
+        - $ref: '#/components/parameters/Traceparent'
+      responses:
+        '200':
+          description: The payment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /payments/{paymentId}/authorisation:
+    parameters:
+      - $ref: '#/components/parameters/PaymentId'
+    post:
+      tags: [Payments]
+      operationId: authorisePayment
+      summary: Authorise a payment (strong customer authentication)
+      description: |
+        Verifies the one-time code or the passkey assertion bound to this payment's amount and
+        payee. Success moves the payment on to submission; three failed codes cancel it.
+      parameters:
+        - $ref: '#/components/parameters/Traceparent'
+        - $ref: '#/components/parameters/XsrfToken'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorisationInput'
+      responses:
+        '200':
+          description: The payment after authorisation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
   /accounts:
     get:
       tags: [Accounts]
@@ -313,6 +499,13 @@ components:
       schema:
         type: string
         examples: [acc_01JD4Y8Q2W7E]
+    PaymentId:
+      name: paymentId
+      in: path
+      required: true
+      schema:
+        type: string
+        examples: [pay_01JD6K3T9PQR]
     Limit:
       name: limit
       in: query
@@ -675,6 +868,198 @@ components:
             $ref: '#/components/schemas/Transaction'
         page:
           $ref: '#/components/schemas/PageInfo'
+    Beneficiary:
+      type: object
+      required: [id, name, identifier]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          maxLength: 70
+        identifier:
+          $ref: '#/components/schemas/AccountIdentifier'
+        verifiedName:
+          type: [string, 'null']
+          description: Holder name confirmed by verification of payee when it was saved.
+    BeneficiaryInput:
+      type: object
+      required: [name, identifier]
+      properties:
+        name:
+          type: string
+          maxLength: 70
+        identifier:
+          $ref: '#/components/schemas/AccountIdentifier'
+    BeneficiaryList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Beneficiary'
+    PayeeVerificationInput:
+      type: object
+      required: [identifier, name]
+      properties:
+        identifier:
+          $ref: '#/components/schemas/AccountIdentifier'
+        name:
+          type: string
+          maxLength: 70
+    PayeeVerification:
+      type: object
+      required: [result]
+      properties:
+        result:
+          type: string
+          enum: [MATCH, CLOSE_MATCH, NO_MATCH, NOT_POSSIBLE]
+          description: |
+            `CLOSE_MATCH` comes with the holder's actual name in `matchedName`. `NOT_POSSIBLE`:
+            the payee's bank did not answer, or the market has no scheme.
+        matchedName:
+          type: [string, 'null']
+    PaymentInput:
+      type: object
+      required: [debtorAccountId, creditor, amount, rail]
+      properties:
+        debtorAccountId:
+          type: string
+        creditor:
+          type: object
+          required: [name, identifier]
+          properties:
+            name:
+              type: string
+              maxLength: 70
+            identifier:
+              $ref: '#/components/schemas/AccountIdentifier'
+        beneficiaryId:
+          type: [string, 'null']
+          description: Saved beneficiary used, if any.
+        amount:
+          $ref: '#/components/schemas/Money'
+        rail:
+          type: string
+          description: Rail chosen from the market's list (`sepa-instant`, `sepa-credit-transfer`, `spei`). Transfers to another AlinedBank customer settle internally whatever rail is chosen.
+          examples: [sepa-instant]
+        remittanceInformation:
+          type: [string, 'null']
+          maxLength: 140
+          description: Concept shown to the payee (ISO 20022 unstructured remittance).
+        payeeVerification:
+          type: [string, 'null']
+          enum: [MATCH, CLOSE_MATCH, NO_MATCH, NOT_POSSIBLE, null]
+          description: Verification result the customer saw before confirming.
+    PaymentStatus:
+      type: string
+      enum:
+        [
+          CREATED,
+          PENDING_AUTHORISATION,
+          VALIDATED,
+          SCREENED,
+          RESERVED,
+          SUBMITTED,
+          SETTLED,
+          REJECTED,
+          RETURNED,
+          CANCELLED,
+        ]
+      description: |
+        `PENDING_AUTHORISATION`: funds reserved, waiting for SCA. `SUBMITTED`: sent to the rail.
+        `SETTLED`: final. `REJECTED`, `RETURNED`, `CANCELLED`: final, funds released or refunded.
+    AuthorisationMethod:
+      type: string
+      enum: [OTP, PASSKEY]
+    Authorisation:
+      type: object
+      description: Strong customer authentication challenge for one payment.
+      required: [id, methods, amount, payeeName, expiresAt]
+      properties:
+        id:
+          type: string
+        methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuthorisationMethod'
+        amount:
+          $ref: '#/components/schemas/Money'
+        payeeName:
+          type: string
+          description: Dynamic linking — the code or passkey confirms exactly this amount and payee.
+        otpDestination:
+          type: [string, 'null']
+          description: Masked phone the one-time code was sent to.
+          examples: ['•••• 4321']
+        passkeyChallenge:
+          type: [string, 'null']
+          description: Base64url WebAuthn challenge derived from the payment's amount and payee.
+        attemptsLeft:
+          type: integer
+          minimum: 0
+        expiresAt:
+          type: string
+          format: date-time
+    AuthorisationInput:
+      type: object
+      required: [method]
+      properties:
+        method:
+          $ref: '#/components/schemas/AuthorisationMethod'
+        otp:
+          type: [string, 'null']
+          pattern: '^\d{6}$'
+        passkeyAssertion:
+          type: [object, 'null']
+          additionalProperties: true
+          description: PublicKeyCredential JSON (`toJSON()`) from `navigator.credentials.get`.
+    Payment:
+      type: object
+      required: [id, status, debtorAccountId, creditor, amount, rail, createdAt]
+      properties:
+        id:
+          type: string
+        status:
+          $ref: '#/components/schemas/PaymentStatus'
+        debtorAccountId:
+          type: string
+        creditor:
+          type: object
+          required: [name, identifier]
+          properties:
+            name:
+              type: string
+            identifier:
+              $ref: '#/components/schemas/AccountIdentifier'
+        amount:
+          $ref: '#/components/schemas/Money'
+        fee:
+          $ref: '#/components/schemas/Money'
+        rail:
+          type: string
+        internal:
+          type: boolean
+          description: Whether the payee is another AlinedBank customer (settles at once).
+        remittanceInformation:
+          type: [string, 'null']
+        endToEndId:
+          type: [string, 'null']
+          description: ISO 20022 end-to-end identification.
+        authorisation:
+          oneOf:
+            - $ref: '#/components/schemas/Authorisation'
+            - type: 'null'
+        rejectionReason:
+          type: [string, 'null']
+          description: End-user text when rejected or returned.
+        createdAt:
+          type: string
+          format: date-time
+        settledAt:
+          type: [string, 'null']
+          format: date-time
     PageInfo:
       type: object
       description: Cursor pagination state returned with every list.
