@@ -1,0 +1,26 @@
+<ng-content select="ab-card-media" />
+<div class="al-card__body">
+  @if (hasHead()) {
+    <div class="al-card__head">
+      @if (eyebrow(); as text) {
+        <span class="al-card__eyebrow">{{ text }}</span>
+      } @else {
+        <span></span>
+      }
+      @if (arrow()) {
+        <svg ab-icon class="al-card__arrow" name="arrow-up-right" [size]="18"></svg>
+      }
+    </div>
+  }
+  @if (heading(); as text) {
+    <div class="al-card__title">{{ text }}</div>
+  }
+  @if (description(); as text) {
+    <div class="al-card__desc">{{ text }}</div>
+  }
+  <ng-content />
+  @if (meta(); as text) {
+    <div class="al-card__meta">{{ text }}</div>
+  }
+</div>
+<ng-content select="ab-card-footer" />
