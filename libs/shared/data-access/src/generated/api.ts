@@ -26,6 +26,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the customer's accounts
+         * @description Every account the customer holds, open or blocked (closed accounts are omitted), with
+         *     balances and per-currency totals. Totals are computed by the back-end; the front-end never
+         *     adds amounts.
+         */
+        get: operations["listAccounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{accountId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Opaque account identifier. Accounts of other customers answer 404. */
+                accountId: components["parameters"]["AccountId"];
+            };
+            cookie?: never;
+        };
+        /** Read one account */
+        get: operations["getAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{accountId}/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Opaque account identifier. Accounts of other customers answer 404. */
+                accountId: components["parameters"]["AccountId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List an account's transactions, newest first
+         * @description Pending transactions first, then booked ones by booking time, newest first. Cursor
+         *     pagination; filters combine with AND.
+         */
+        get: operations["listTransactions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -77,6 +143,112 @@ export interface components {
              * @example es-ES
              */
             locale: string;
+        };
+        /** @enum {string} */
+        AccountType: "CURRENT" | "SAVINGS";
+        /**
+         * @description `BLOCKED`: an administrative block or garnishment; balances are visible but no money can
+         *     leave the account.
+         * @enum {string}
+         */
+        AccountStatus: "ACTIVE" | "BLOCKED" | "CLOSED";
+        /** @description Domestic account number in wire format (see conventions). */
+        AccountIdentifier: {
+            /** @enum {string} */
+            kind: "IBAN" | "CLABE";
+            /** @example ES9121000418450200051332 */
+            value: string;
+        };
+        /**
+         * @description `ledger`: sum of booked entries. `available`: what the customer can spend now, ledger
+         *     minus holds (pending card authorisations, reserved transfers) plus any authorised
+         *     overdraft.
+         */
+        AccountBalances: {
+            ledger: components["schemas"]["Money"];
+            available: components["schemas"]["Money"];
+        };
+        AccountSummary: {
+            /** @example acc_01JD4Y8Q2W7E */
+            id: string;
+            type: components["schemas"]["AccountType"];
+            /**
+             * @description Customer-chosen nickname, or the product name.
+             * @example Everyday
+             */
+            name: string;
+            currency: string;
+            identifier: components["schemas"]["AccountIdentifier"];
+            status: components["schemas"]["AccountStatus"];
+            balances: components["schemas"]["AccountBalances"];
+        };
+        /** @description An account with its product details. */
+        Account: components["schemas"]["AccountSummary"] & {
+            /** @example Current account */
+            productName: string;
+            /** Format: date */
+            openedOn: string;
+            overdraftLimit?: components["schemas"]["Money"];
+        };
+        /** @description Sum of the balances of the customer's accounts in one currency. */
+        CurrencyTotal: {
+            currency: string;
+            ledger: components["schemas"]["Money"];
+            available: components["schemas"]["Money"];
+        };
+        AccountList: {
+            items: components["schemas"]["AccountSummary"][];
+            /** @description One entry per currency held, computed by the back-end. */
+            totals: components["schemas"]["CurrencyTotal"][];
+        };
+        /**
+         * @description `PENDING`: authorised but not booked (a hold). `BOOKED`: posted to the ledger.
+         *     `REVERSED`: a booked entry cancelled by a reversal entry.
+         * @enum {string}
+         */
+        TransactionStatus: "PENDING" | "BOOKED" | "REVERSED";
+        /**
+         * @description `CREDIT` is money in, `DEBIT` is money out.
+         * @enum {string}
+         */
+        TransactionDirection: "CREDIT" | "DEBIT";
+        Counterparty: {
+            /** @example Mercadona */
+            name: string;
+            identifier?: components["schemas"]["AccountIdentifier"];
+        };
+        Transaction: {
+            /** @example txn_01JD4YB3K5Q1 */
+            id: string;
+            status: components["schemas"]["TransactionStatus"];
+            direction: components["schemas"]["TransactionDirection"];
+            /** @description Always positive; `direction` gives the sign. */
+            amount: components["schemas"]["Money"];
+            /** @example Card payment */
+            description: string;
+            counterparty?: components["schemas"]["Counterparty"];
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description `null` while pending.
+             */
+            bookedAt?: string | null;
+            /** Format: date */
+            valueDate?: string | null;
+            /** @description Remittance information or card merchant reference. */
+            reference?: string | null;
+            /**
+             * @description Spending category code (MCC-based), e.g. `groceries`.
+             * @example groceries
+             */
+            category?: string | null;
+            /** @description Ledger balance after this entry; absent while pending. */
+            balanceAfter?: components["schemas"]["Money"] | null;
+        };
+        TransactionPage: {
+            items: components["schemas"]["Transaction"][];
+            page: components["schemas"]["PageInfo"];
         };
         /** @description Cursor pagination state returned with every list. */
         PageInfo: {
@@ -209,6 +381,8 @@ export interface components {
         XsrfToken: string;
         /** @description Opaque cursor from a previous page's `nextCursor`. */
         Cursor: string;
+        /** @description Opaque account identifier. Accounts of other customers answer 404. */
+        AccountId: string;
         /** @description Maximum number of items to return. */
         Limit: number;
     };
@@ -240,6 +414,100 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+        };
+    };
+    listAccounts: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description W3C Trace Context header (`00-<trace-id>-<span-id>-01`) generated per request. */
+                traceparent: components["parameters"]["Traceparent"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The customer's accounts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    getAccount: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description W3C Trace Context header (`00-<trace-id>-<span-id>-01`) generated per request. */
+                traceparent: components["parameters"]["Traceparent"];
+            };
+            path: {
+                /** @description Opaque account identifier. Accounts of other customers answer 404. */
+                accountId: components["parameters"]["AccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The account. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listTransactions: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from a previous page's `nextCursor`. */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Maximum number of items to return. */
+                limit?: components["parameters"]["Limit"];
+                /** @description Earliest booking or creation date, inclusive (account's time zone). */
+                from?: string;
+                /** @description Latest booking or creation date, inclusive. */
+                to?: string;
+                /** @description Only money in (`CREDIT`) or out (`DEBIT`). */
+                direction?: components["schemas"]["TransactionDirection"];
+                /** @description Case-insensitive text matched against description, counterparty and reference. */
+                q?: string;
+            };
+            header: {
+                /** @description W3C Trace Context header (`00-<trace-id>-<span-id>-01`) generated per request. */
+                traceparent: components["parameters"]["Traceparent"];
+            };
+            path: {
+                /** @description Opaque account identifier. Accounts of other customers answer 404. */
+                accountId: components["parameters"]["AccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of transactions. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransactionPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
 }

@@ -27,6 +27,8 @@ security:
 tags:
   - name: Session
     description: The signed-in customer's session, as established by the BFF.
+  - name: Accounts
+    description: The customer's accounts, balances and transaction history.
 paths:
   /session:
     get:
@@ -48,6 +50,100 @@ paths:
                 $ref: '#/components/schemas/Session'
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /accounts:
+    get:
+      tags: [Accounts]
+      operationId: listAccounts
+      summary: List the customer's accounts
+      description: |
+        Every account the customer holds, open or blocked (closed accounts are omitted), with
+        balances and per-currency totals. Totals are computed by the back-end; the front-end never
+        adds amounts.
+      parameters:
+        - $ref: '#/components/parameters/Traceparent'
+      responses:
+        '200':
+          description: The customer's accounts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /accounts/{accountId}:
+    parameters:
+      - $ref: '#/components/parameters/AccountId'
+    get:
+      tags: [Accounts]
+      operationId: getAccount
+      summary: Read one account
+      parameters:
+        - $ref: '#/components/parameters/Traceparent'
+      responses:
+        '200':
+          description: The account.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /accounts/{accountId}/transactions:
+    parameters:
+      - $ref: '#/components/parameters/AccountId'
+    get:
+      tags: [Accounts]
+      operationId: listTransactions
+      summary: List an account's transactions, newest first
+      description: |
+        Pending transactions first, then booked ones by booking time, newest first. Cursor
+        pagination; filters combine with AND.
+      parameters:
+        - $ref: '#/components/parameters/Traceparent'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - name: from
+          in: query
+          required: false
+          description: Earliest booking or creation date, inclusive (account's time zone).
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: false
+          description: Latest booking or creation date, inclusive.
+          schema:
+            type: string
+            format: date
+        - name: direction
+          in: query
+          required: false
+          description: Only money in (`CREDIT`) or out (`DEBIT`).
+          schema:
+            $ref: '#/components/schemas/TransactionDirection'
+        - name: q
+          in: query
+          required: false
+          description: Case-insensitive text matched against description, counterparty and reference.
+          schema:
+            type: string
+            maxLength: 100
+      responses:
+        '200':
+          description: A page of transactions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
 components:
   securitySchemes:
     session:
@@ -90,6 +186,14 @@ components:
       description: Opaque cursor from a previous page's `nextCursor`.
       schema:
         type: string
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      description: Opaque account identifier. Accounts of other customers answer 404.
+      schema:
+        type: string
+        examples: [acc_01JD4Y8Q2W7E]
     Limit:
       name: limit
       in: query
@@ -156,6 +260,171 @@ components:
           type: string
           description: Preferred BCP 47 locale.
           examples: [es-ES]
+    AccountType:
+      type: string
+      enum: [CURRENT, SAVINGS]
+    AccountStatus:
+      type: string
+      enum: [ACTIVE, BLOCKED, CLOSED]
+      description: |
+        `BLOCKED`: an administrative block or garnishment; balances are visible but no money can
+        leave the account.
+    AccountIdentifier:
+      type: object
+      description: Domestic account number in wire format (see conventions).
+      required: [kind, value]
+      properties:
+        kind:
+          type: string
+          enum: [IBAN, CLABE]
+        value:
+          type: string
+          examples: [ES9121000418450200051332]
+    AccountBalances:
+      type: object
+      description: |
+        `ledger`: sum of booked entries. `available`: what the customer can spend now, ledger
+        minus holds (pending card authorisations, reserved transfers) plus any authorised
+        overdraft.
+      required: [ledger, available]
+      properties:
+        ledger:
+          $ref: '#/components/schemas/Money'
+        available:
+          $ref: '#/components/schemas/Money'
+    AccountSummary:
+      type: object
+      required: [id, type, name, currency, identifier, status, balances]
+      properties:
+        id:
+          type: string
+          examples: [acc_01JD4Y8Q2W7E]
+        type:
+          $ref: '#/components/schemas/AccountType'
+        name:
+          type: string
+          description: Customer-chosen nickname, or the product name.
+          examples: [Everyday]
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+        identifier:
+          $ref: '#/components/schemas/AccountIdentifier'
+        status:
+          $ref: '#/components/schemas/AccountStatus'
+        balances:
+          $ref: '#/components/schemas/AccountBalances'
+    Account:
+      description: An account with its product details.
+      allOf:
+        - $ref: '#/components/schemas/AccountSummary'
+        - type: object
+          required: [productName, openedOn]
+          properties:
+            productName:
+              type: string
+              examples: [Current account]
+            openedOn:
+              type: string
+              format: date
+            overdraftLimit:
+              $ref: '#/components/schemas/Money'
+    CurrencyTotal:
+      type: object
+      description: Sum of the balances of the customer's accounts in one currency.
+      required: [currency, ledger, available]
+      properties:
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+        ledger:
+          $ref: '#/components/schemas/Money'
+        available:
+          $ref: '#/components/schemas/Money'
+    AccountList:
+      type: object
+      required: [items, totals]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountSummary'
+        totals:
+          type: array
+          description: One entry per currency held, computed by the back-end.
+          items:
+            $ref: '#/components/schemas/CurrencyTotal'
+    TransactionStatus:
+      type: string
+      enum: [PENDING, BOOKED, REVERSED]
+      description: |
+        `PENDING`: authorised but not booked (a hold). `BOOKED`: posted to the ledger.
+        `REVERSED`: a booked entry cancelled by a reversal entry.
+    TransactionDirection:
+      type: string
+      enum: [CREDIT, DEBIT]
+      description: '`CREDIT` is money in, `DEBIT` is money out.'
+    Counterparty:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          examples: [Mercadona]
+        identifier:
+          $ref: '#/components/schemas/AccountIdentifier'
+    Transaction:
+      type: object
+      required: [id, status, direction, amount, description, createdAt]
+      properties:
+        id:
+          type: string
+          examples: [txn_01JD4YB3K5Q1]
+        status:
+          $ref: '#/components/schemas/TransactionStatus'
+        direction:
+          $ref: '#/components/schemas/TransactionDirection'
+        amount:
+          description: Always positive; `direction` gives the sign.
+          allOf:
+            - $ref: '#/components/schemas/Money'
+        description:
+          type: string
+          examples: [Card payment]
+        counterparty:
+          $ref: '#/components/schemas/Counterparty'
+        createdAt:
+          type: string
+          format: date-time
+        bookedAt:
+          type: [string, 'null']
+          format: date-time
+          description: '`null` while pending.'
+        valueDate:
+          type: [string, 'null']
+          format: date
+        reference:
+          type: [string, 'null']
+          description: Remittance information or card merchant reference.
+        category:
+          type: [string, 'null']
+          description: Spending category code (MCC-based), e.g. `groceries`.
+          examples: [groceries]
+        balanceAfter:
+          description: Ledger balance after this entry; absent while pending.
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+    TransactionPage:
+      type: object
+      required: [items, page]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Transaction'
+        page:
+          $ref: '#/components/schemas/PageInfo'
     PageInfo:
       type: object
       description: Cursor pagination state returned with every list.
