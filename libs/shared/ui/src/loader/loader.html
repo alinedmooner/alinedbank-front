@@ -1,0 +1,10 @@
+@for (dot of dots; track dot.delay) {
+  <svg:circle
+    class="al-loader__dot"
+    r=".5"
+    fill="currentColor"
+    [attr.cx]="dot.cx"
+    [attr.cy]="dot.cy"
+    [style.animation-delay]="dot.delay"
+  />
+}

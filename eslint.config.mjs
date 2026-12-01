@@ -21,7 +21,8 @@ export default [
       '@angular-eslint/template/prefer-self-closing-tags': 'error',
       '@angular-eslint/template/prefer-ngsrc': 'error',
       '@angular-eslint/template/no-any': 'error',
-      '@angular-eslint/template/no-inline-styles': 'error',
+      // [style.x] bindings go through CSSOM and are allowed by a strict CSP; literal style attributes are not.
+      '@angular-eslint/template/no-inline-styles': ['error', { allowBindToStyle: true }],
       '@angular-eslint/template/no-interpolation-in-attributes': 'error',
       '@angular-eslint/template/button-has-type': 'error',
       '@angular-eslint/template/prefer-static-string-properties': 'error',

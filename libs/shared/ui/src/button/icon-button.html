@@ -1,0 +1,5 @@
+@if (loading()) {
+  <svg ab-loader [size]="iconSize()"></svg>
+} @else {
+  <svg ab-icon [name]="icon()" [size]="iconSize()"></svg>
+}
