@@ -17,7 +17,8 @@
     "verify": "pnpm format:check && pnpm api:lint && pnpm lint && pnpm test && pnpm build",
     "api:lint": "redocly lint contracts/openapi.yaml",
     "api:generate": "openapi-typescript contracts/openapi.yaml -o libs/shared/data-access/src/generated/api.ts",
-    "api:check": "pnpm api:lint && pnpm api:generate && git diff --exit-code libs/shared/data-access/src/generated"
+    "api:check": "pnpm api:lint && pnpm api:generate && git diff --exit-code libs/shared/data-access/src/generated",
+    "start:bff": "ng serve customer-web --configuration bff"
   },
   "private": true,
   "packageManager": "pnpm@12.9.1",
@@ -65,5 +66,10 @@
   "engines": {
     "node": ">=24.11",
     "pnpm": ">=12"
+  },
+  "msw": {
+    "workerDirectory": [
+      "projects/customer-web/public-dev"
+    ]
   }
 }

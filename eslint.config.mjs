@@ -9,7 +9,15 @@ import angular from 'angular-eslint';
 
 export default [
   {
-    ignores: ['dist/**', 'coverage/**', '.angular/**', 'node_modules/**', '**/src/index.html'],
+    // Only Angular templates are linted here; oxlint owns every script file.
+    ignores: [
+      'dist/**',
+      'coverage/**',
+      '.angular/**',
+      'node_modules/**',
+      '**/src/index.html',
+      '**/*.{js,mjs,cjs,ts,mts,cts}',
+    ],
   },
   ...[...angular.configs.templateRecommended, ...angular.configs.templateAccessibility].map(
     (config) => Object.assign({}, config, { files: ['**/*.html'] }),

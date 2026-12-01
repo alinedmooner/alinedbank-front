@@ -50,6 +50,27 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "projects/customer-web/src/mocks.ts",
+                  "with": "projects/customer-web/src/mocks.development.ts"
+                }
+              ],
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "projects/customer-web/public"
+                },
+                {
+                  "glob": "mockServiceWorker.js",
+                  "input": "projects/customer-web/public-dev"
+                }
+              ]
+            },
+            "bff": {
+              "optimization": false,
+              "extractLicenses": false,
               "sourceMap": true
             }
           },
@@ -63,6 +84,10 @@
             },
             "development": {
               "buildTarget": "customer-web:build:development"
+            },
+            "bff": {
+              "buildTarget": "customer-web:build:bff",
+              "proxyConfig": "projects/customer-web/proxy.bff.json"
             }
           },
           "defaultConfiguration": "development"
