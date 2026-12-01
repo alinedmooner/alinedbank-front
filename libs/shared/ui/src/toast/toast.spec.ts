@@ -14,7 +14,7 @@ class Host {
 
 async function render() {
   const fixture = TestBed.createComponent(Host);
-  await fixture.whenStable();
+  TestBed.tick();
   const region = (fixture.nativeElement as HTMLElement).querySelector(
     'ab-toast-region',
   ) as HTMLElement;
@@ -34,10 +34,10 @@ describe('Toasts', () => {
   });
 
   it('shows a toast with title, description, tone icon and dismiss button', async () => {
-    const { store, region, fixture } = await render();
+    const { store, region } = await render();
 
     store.show({ title: 'Transfer sent.', description: 'It arrives in seconds.', tone: 'success' });
-    await fixture.whenStable();
+    TestBed.tick();
 
     const toast = region.querySelector('.al-toast') as HTMLElement;
     expect(toast.classList).toContain('al-toast--success');
@@ -53,51 +53,51 @@ describe('Toasts', () => {
   });
 
   it('announces danger toasts assertively', async () => {
-    const { store, region, fixture } = await render();
+    const { store, region } = await render();
 
     store.show({ title: 'Transfer rejected.', tone: 'danger' });
-    await fixture.whenStable();
+    TestBed.tick();
 
     expect(region.querySelector('.al-toast')?.getAttribute('role')).toBe('alert');
   });
 
   it('dismisses automatically after the duration', async () => {
-    const { store, region, fixture } = await render();
+    const { store, region } = await render();
 
     store.show({ title: 'Copied.', duration: 3000 });
-    await fixture.whenStable();
+    TestBed.tick();
     expect(region.querySelectorAll('.al-toast')).toHaveLength(1);
 
     vi.advanceTimersByTime(3000);
-    await fixture.whenStable();
+    TestBed.tick();
 
     expect(region.querySelectorAll('.al-toast')).toHaveLength(0);
   });
 
   it('keeps toasts with a zero duration until dismissed', async () => {
-    const { store, region, fixture } = await render();
+    const { store, region } = await render();
 
     store.show({ title: 'Session expires soon.', duration: 0 });
     vi.advanceTimersByTime(60_000);
-    await fixture.whenStable();
+    TestBed.tick();
     expect(region.querySelectorAll('.al-toast')).toHaveLength(1);
 
     (region.querySelector('.al-toast__close') as HTMLButtonElement).click();
-    await fixture.whenStable();
+    TestBed.tick();
     expect(region.querySelectorAll('.al-toast')).toHaveLength(0);
   });
 
   it('runs the action and dismisses the toast', async () => {
-    const { store, region, fixture } = await render();
+    const { store, region } = await render();
     const undo = vi.fn<() => void>();
 
     store.show({ title: 'Beneficiary removed.', action: { label: 'Undo', run: undo } });
-    await fixture.whenStable();
+    TestBed.tick();
     const action = region.querySelector('.al-toast__action') as HTMLButtonElement;
     expect(action.textContent?.trim()).toBe('Undo');
 
     action.click();
-    await fixture.whenStable();
+    TestBed.tick();
 
     expect(undo).toHaveBeenCalledOnce();
     expect(region.querySelectorAll('.al-toast')).toHaveLength(0);

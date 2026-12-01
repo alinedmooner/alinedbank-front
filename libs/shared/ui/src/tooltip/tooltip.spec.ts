@@ -15,7 +15,7 @@ class Host {}
 
 async function render() {
   const fixture = TestBed.createComponent(Host);
-  await fixture.whenStable();
+  TestBed.tick();
   const wrap = (fixture.nativeElement as HTMLElement).querySelector('ab-tooltip') as HTMLElement;
   return {
     fixture,
@@ -42,32 +42,32 @@ describe('Tooltip', () => {
   });
 
   it('opens after the delay on hover and closes on leave', async () => {
-    const { wrap, tip, fixture } = await render();
+    const { wrap, tip } = await render();
 
     wrap.dispatchEvent(new MouseEvent('mouseenter'));
     vi.advanceTimersByTime(299);
-    await fixture.whenStable();
+    TestBed.tick();
     expect(tip.classList).not.toContain('al-tooltip--open');
 
     vi.advanceTimersByTime(1);
-    await fixture.whenStable();
+    TestBed.tick();
     expect(tip.classList).toContain('al-tooltip--open');
 
     wrap.dispatchEvent(new MouseEvent('mouseleave'));
-    await fixture.whenStable();
+    TestBed.tick();
     expect(tip.classList).not.toContain('al-tooltip--open');
   });
 
   it('opens on keyboard focus and closes on Escape', async () => {
-    const { trigger, tip, fixture } = await render();
+    const { trigger, tip } = await render();
 
     trigger.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     vi.advanceTimersByTime(300);
-    await fixture.whenStable();
+    TestBed.tick();
     expect(tip.classList).toContain('al-tooltip--open');
 
     trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    await fixture.whenStable();
+    TestBed.tick();
     expect(tip.classList).not.toContain('al-tooltip--open');
   });
 });

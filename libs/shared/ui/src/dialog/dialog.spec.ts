@@ -93,7 +93,9 @@ describe('Dialog', () => {
     const { ref, container } = await open();
     const closed = firstValueFrom(ref.closed);
 
-    container.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    container.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }),
+    );
 
     expect(await closed).toBeUndefined();
   });

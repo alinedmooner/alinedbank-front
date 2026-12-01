@@ -29,6 +29,8 @@ export default [
       '@angular-eslint/template/no-duplicate-attributes': 'error',
       '@angular-eslint/template/attributes-order': 'error',
       '@angular-eslint/template/no-positive-tabindex': 'error',
+      // ab-icon-button's required `label` input becomes the button's aria-label.
+      '@angular-eslint/template/elements-content': ['error', { allowList: ['label'] }],
       '@angular-eslint/template/i18n': [
         'error',
         { checkId: false, checkText: true, checkAttributes: false, ignoreTags: ['ab-icon'] },
