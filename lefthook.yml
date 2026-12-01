@@ -9,7 +9,7 @@ pre-commit:
       run: pnpm exec oxlint {staged_files}
     - name: eslint-templates
       glob: '*.html'
-      run: pnpm exec eslint {staged_files}
+      run: pnpm exec eslint --no-warn-ignored {staged_files}
     - name: stylelint
       glob: '*.css'
       run: pnpm exec stylelint --allow-empty-input {staged_files}
