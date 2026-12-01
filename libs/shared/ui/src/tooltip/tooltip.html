@@ -1,0 +1,7 @@
+<ng-content />
+<span role="tooltip" [id]="id" [class]="classes()">
+  {{ text() }}
+  @if (shortcut(); as key) {
+    <kbd>{{ key }}</kbd>
+  }
+</span>

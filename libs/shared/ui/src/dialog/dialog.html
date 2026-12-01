@@ -1,0 +1,20 @@
+<div class="al-dialog__head">
+  <div>
+    <h2 class="al-dialog__title" [id]="ids.titleId">{{ heading() }}</h2>
+    @if (description(); as text) {
+      <p class="al-dialog__desc" [id]="ids.descriptionId">{{ text }}</p>
+    }
+  </div>
+  @if (showClose()) {
+    <button
+      ab-icon-button
+      type="button"
+      icon="x"
+      size="sm"
+      [label]="closeLabel"
+      (click)="close()"
+    ></button>
+  }
+</div>
+<div class="al-dialog__body"><ng-content /></div>
+<ng-content select="ab-dialog-footer" />

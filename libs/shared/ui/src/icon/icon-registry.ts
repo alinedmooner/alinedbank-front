@@ -1,14 +1,25 @@
 import type { EnvironmentProviders } from '@angular/core';
 import { InjectionToken, inject, makeEnvironmentProviders } from '@angular/core';
 import type { IconNode } from 'lucide';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Minus, X } from 'lucide';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  CircleAlert,
+  CircleCheck,
+  Minus,
+  TriangleAlert,
+  X,
+} from 'lucide';
 
 /** Icons keyed by their Lucide export name, e.g. `{ ArrowUpRight, Check }`. */
 export type IconSet = Readonly<Record<string, IconNode>>;
 
 /**
- * Icons the library's own components draw (checkbox tick, select chevron, close, the brand
- * arrows). Always available, so components work without the application registering them.
+ * Icons the library's own components draw (checkbox tick, select chevron, close, toast tones,
+ * the brand arrows). Always available, so components work without the application registering them.
  */
 export const CORE_ICONS: IconSet = {
   ArrowLeft,
@@ -16,7 +27,10 @@ export const CORE_ICONS: IconSet = {
   ArrowUpRight,
   Check,
   ChevronDown,
+  CircleAlert,
+  CircleCheck,
   Minus,
+  TriangleAlert,
   X,
 };
 

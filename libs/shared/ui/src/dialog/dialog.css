@@ -1,0 +1,14 @@
+/* The CDK overlay pane shrinks to its content; give the panel the design system width,
+   capped by the viewport minus the overlay padding. */
+:host {
+  width: min(100%, var(--dialog-w));
+  width: min(calc(100vw - 2 * var(--space-6)), var(--dialog-w));
+}
+
+:host(.al-dialog--sm) {
+  width: min(calc(100vw - 2 * var(--space-6)), var(--dialog-w-sm));
+}
+
+:host(.al-dialog--lg) {
+  width: min(calc(100vw - 2 * var(--space-6)), var(--dialog-w-lg));
+}

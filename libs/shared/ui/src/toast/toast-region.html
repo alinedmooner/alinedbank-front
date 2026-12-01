@@ -1,0 +1,32 @@
+@for (toast of store.toasts(); track toast.id) {
+  @let icon = iconFor(toast);
+  <div
+    [class]="'al-toast al-toast--' + toast.tone + (icon ? '' : ' al-toast--no-icon')"
+    [attr.role]="toast.tone === 'danger' ? 'alert' : 'status'"
+  >
+    @if (icon) {
+      <span class="al-toast__icon"><svg ab-icon [name]="icon" [size]="18"></svg></span>
+    }
+    <div class="al-toast__text">
+      <div class="al-toast__title">{{ toast.title }}</div>
+      @if (toast.description; as description) {
+        <div class="al-toast__desc">{{ description }}</div>
+      }
+    </div>
+    <div class="al-toast__actions">
+      @if (toast.action; as action) {
+        <button type="button" class="al-toast__action" (click)="runAction(toast)">
+          {{ action.label }}
+        </button>
+      }
+      <button
+        type="button"
+        class="al-toast__close"
+        [attr.aria-label]="dismissLabel"
+        (click)="store.dismiss(toast.id)"
+      >
+        <svg ab-icon name="x" [size]="16"></svg>
+      </button>
+    </div>
+  </div>
+}
