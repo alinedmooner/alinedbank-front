@@ -63,8 +63,8 @@ function setup(options: { systemDark?: boolean; stored?: string; storage?: unkno
 
 describe('ThemeStore', () => {
   beforeAll(() => {
-    // jsdom does not implement matchMedia; define it so it can be spied on.
-    if (!('matchMedia' in window)) {
+    // jsdom declares matchMedia without implementing it; define it so it can be spied on.
+    if (typeof window.matchMedia !== 'function') {
       Object.defineProperty(window, 'matchMedia', {
         configurable: true,
         writable: true,
