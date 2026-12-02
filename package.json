@@ -23,7 +23,8 @@
     "start:es-ES": "ng serve customer-web --configuration es-ES",
     "start:es-MX": "ng serve customer-web --configuration es-MX",
     "i18n:check": "node tools/i18n/check-translations.mts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:bff": "playwright test --config playwright.bff.config.ts"
   },
   "private": true,
   "packageManager": "pnpm@12.9.1",

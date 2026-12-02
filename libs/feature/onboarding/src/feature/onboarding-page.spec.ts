@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { ApiError } from '@ab/shared/data-access';
 import { MARKET, SPAIN } from '@ab/shared/market';
 import type { OnboardingState, OnboardingStep } from '../data-access/onboarding';
 import { OnboardingStore } from '../data-access/onboarding-store';
@@ -14,7 +15,7 @@ function setup(step: OnboardingStep, overrides: Partial<OnboardingState> = {}) {
     onboarding,
     step: signal<OnboardingStep | null>(step),
     busy: signal(false),
-    error: signal(null),
+    error: signal<ApiError | null>(null),
     canSubmit: signal(false),
     load: vi.fn<() => Promise<boolean>>(() => Promise.resolve(true)),
     savePersonalDetails: vi.fn<() => Promise<boolean>>(() => Promise.resolve(true)),
@@ -64,6 +65,43 @@ describe('OnboardingPage', () => {
     const { root } = setup(step, step === 'review' ? { personalDetails: DETAILS } : {});
 
     expect(root.querySelector(selector)).not.toBeNull();
+  });
+
+  it.each(['identity', 'consents', 'review'] as const)(
+    "shows the server's error on the %s step",
+    (step) => {
+      const { fixture, root, store } = setup(step, { personalDetails: DETAILS });
+
+      store.error.set(
+        new ApiError('problem', 503, { title: 'Identity verification is not available right now' }),
+      );
+      fixture.detectChanges();
+
+      expect(root.querySelector('[role="alert"]')?.textContent?.trim()).toBe(
+        'Identity verification is not available right now',
+      );
+    },
+  );
+
+  it('leaves the personal details error to its own step', () => {
+    const { fixture, root, store } = setup('personal-details');
+
+    store.error.set(new ApiError('problem', 422, { title: 'Check your tax identifier' }));
+    fixture.detectChanges();
+
+    expect(root.querySelectorAll('[role="alert"]').length).toBeLessThanOrEqual(1);
+    expect(root.querySelector('.ab-onboarding__error')).toBeNull();
+  });
+
+  it('explains a failure without a title', () => {
+    const { fixture, root, store } = setup('consents');
+
+    store.error.set(new ApiError('network', 0));
+    fixture.detectChanges();
+
+    expect(root.querySelector('.ab-onboarding__error')?.textContent?.trim()).toBe(
+      'Something went wrong. Try again in a moment.',
+    );
   });
 
   it('checks again for a decision while the application is under review', async () => {

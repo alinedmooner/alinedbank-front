@@ -69,6 +69,21 @@ export class OnboardingPage implements OnInit {
     return index === -1 ? PROGRESS.length : index;
   });
 
+  /**
+   * Error of the last request, for the steps that have no form to show it: identity, agreements and
+   * review. Personal details shows its own, next to the fields.
+   */
+  protected readonly stepError = computed(() => {
+    const error = this.store.error();
+    if (!error || this.store.step() === 'personal-details') {
+      return null;
+    }
+    return (
+      error.title ??
+      $localize`:@@onboarding.error.generic:Something went wrong. Try again in a moment.`
+    );
+  });
+
   /** Polls for decisions and opens the bank when the customer is active. */
   constructor() {
     effect((onCleanup) => {

@@ -75,6 +75,7 @@
     "signIn.notice.closed": "Tu relación con AlinedBank ha finalizado. Contacta con nosotros si crees que es un error.",
     "signIn.register": "Abrir una cuenta",
     "onboarding.title": "Abre tu cuenta",
+    "onboarding.error.generic": "Algo ha fallado. Inténtalo de nuevo en un momento.",
     "onboarding.underReview": " Estamos revisando tu solicitud. Suele tardar unos minutos; puedes salir de esta página y volver más tarde. ",
     "onboarding.rejected.title": "No hemos podido verificar tu identidad",
     "onboarding.rejected.body": " Ahora mismo no podemos abrir tu cuenta. Te hemos enviado un correo con los siguientes pasos. ",

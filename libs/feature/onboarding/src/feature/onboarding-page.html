@@ -12,6 +12,10 @@
   </ol>
 </header>
 
+@if (stepError(); as message) {
+  <p class="ab-onboarding__error" role="alert">{{ message }}</p>
+}
+
 @switch (store.step()) {
   @case ('personal-details') {
     <ab-personal-details-step
