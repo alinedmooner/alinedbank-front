@@ -1,0 +1,5 @@
+/* The bank's wordmark is one word: "alined" heavy, "bank" lighter, unlike the studio lockup. */
+.ab-logo__word {
+  font-weight: var(--weight-medium);
+  word-spacing: normal;
+}

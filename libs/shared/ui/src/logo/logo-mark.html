@@ -1,3 +1,11 @@
-@for (dot of dots; track dot.cx) {
-  <svg:circle r=".5" fill="currentColor" [attr.cx]="dot.cx" [attr.cy]="dot.cy" />
+@for (bar of bars; track bar.x) {
+  <svg:rect
+    fill="currentColor"
+    [attr.x]="bar.x"
+    [attr.y]="bar.y"
+    [attr.width]="barWidth"
+    [attr.height]="bar.height"
+    [attr.rx]="barWidth / 2"
+  />
 }
+<svg:path fill="currentColor" [attr.d]="baseline" />

@@ -11,9 +11,9 @@ const WORDMARK_RATIO = 0.73;
 const GAP_RATIO = 0.31;
 
 /**
- * The AlinedBank lockup: the mark and the live-type wordmark "alined bank" ("alined" heavy,
- * "bank" bold, lowercase) at the brand sheet's proportions. Exposed to assistive technology as
- * one image named "AlinedBank".
+ * The AlinedBank lockup: the bank's own mark and the live-type wordmark "alinedbank", one
+ * lowercase word with "alined" heavy and "bank" medium, at the design system's lockup
+ * proportions. Exposed to assistive technology as one image named "AlinedBank".
  *
  * @example
  * ```html
@@ -24,6 +24,7 @@ const GAP_RATIO = 0.31;
   selector: 'ab-logo',
   imports: [LogoMark],
   templateUrl: './logo.html',
+  styleUrl: './logo.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'al-logo',
