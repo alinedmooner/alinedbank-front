@@ -41,6 +41,7 @@ export function provideApi(options: ApiOptions = {}): EnvironmentProviders {
       withFetch(),
       withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
       withInterceptors([
+        ...(options.interceptors ?? []),
         traceparentInterceptor,
         idempotencyKeyInterceptor,
         problemDetailsInterceptor,

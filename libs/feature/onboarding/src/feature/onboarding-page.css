@@ -44,3 +44,8 @@
   justify-items: start;
   max-width: var(--container-narrow);
 }
+
+.ab-onboarding__error {
+  color: var(--danger-fg);
+  margin: 0;
+}
