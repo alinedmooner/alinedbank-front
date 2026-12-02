@@ -5,9 +5,8 @@ info:
   summary: Customer banking API consumed by the AlinedBank front-end through its BFF.
   description: |
     Contract-first API written by the front-end and implemented by the Spring Boot back-end.
-    The canonical copy lives in the alinedbank-brain repository (`contracts/openapi.yaml`).
 
-    Cross-cutting rules (see `contracts/conventions.md` in alinedbank-brain):
+    Cross-cutting rules:
 
     - Money is `{ amountMinor, currency }`: integer minor units plus ISO 4217 code.
     - The browser authenticates with an HttpOnly session cookie set by the BFF; it never holds
