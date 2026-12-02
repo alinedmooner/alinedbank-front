@@ -15,8 +15,7 @@ export type ScenarioStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'
  *
  * Open any page with `?scenario=<name>` to switch the mock server to a scenario (for example
  * `insufficient-funds`); the choice is kept for the tab until `?scenario=default`. Handlers read
- * the scenario to return the matching failure. The catalogue of scenarios is documented in the
- * brain repository (`contracts/mock-scenarios.md`).
+ * the scenario to return the matching failure.
  *
  * @param url - URL of the page.
  * @param storage - Where the choice is remembered, normally `sessionStorage`.
